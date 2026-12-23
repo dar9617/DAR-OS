@@ -11,6 +11,24 @@ import sys
 DEVICE = "Lcom/samsung/android/camera/core2/device/"
 ERROR = "Lcom/samsung/android/camera/core2/exception/CamDeviceException$Type;"
 PHOTO = "Lcom/sec/android/app/camera/shootingmode/photo/"
+CORE2 = "smali*/com/samsung/android/camera/core2/"
+APP = "smali*/com/sec/android/app/camera/"
+
+
+def body(signature, code):
+    """Replace a whole method: (pattern, replacement) for PATCHES."""
+    return r"(?s)(\n\.method " + re.escape(signature) + r"\n).*?\n\.end method", lambda m: f"{m[1]}    .locals 1\n\n{code}\n.end method"
+
+
+def key(old, new):
+    """The driver of the S8 knows the size lists by their Android names only, without them the camera cannot start."""
+    return (CORE2 + "local/vendorkey/SemCameraCharacteristics.smali", 1, re.escape(f'"{old}"'), f'"{new}"')
+
+
+def ssm(path, count, old, new):
+    """Super slow-mo gets the screens of slow motion, its own ones need the 960 fps sensor of the S9."""
+    return (APP + "shootingmode/" + path, count, re.escape("shootingmode/" + old + ";"), "shootingmode/" + new + ";")
+
 
 PATCHES = {"SamsungCamera.apk": [
     # The driver may not provide a preview callback stream: skip it, do not shut the camera down.
@@ -28,6 +46,33 @@ PATCHES = {"SamsungCamera.apk": [
     ("smali*/**/*.smali", 1,
      r"(    if-nez v1, :cond_\w+\n\n)(    new-instance p1, Ljava/lang/StringBuilder;\n\n    const-string v1, \"Cannot find resource ID:\")",
      r'\1    const-string v1, ""\n\n    return-object v1\n\n\2'),
+    key("samsung.android.scaler.availablePreviewStreamConfigurations", "android.scaler.availableStreamConfigurations"),
+    key("samsung.android.scaler.availablePictureStreamConfigurations", "android.scaler.availableStreamConfigurations"),
+    key("samsung.android.scaler.availableMaxDigitalZoom", "android.scaler.availableMaxDigitalZoom"),
+    # There is no Samsung list of video sizes either: all modes that record refused every size.
+    *[(CORE2 + "maker/VideoMakerBase.smali", 1, *body(
+        f"private static lambda$checkAvailableDeviceConfiguration${i}(Lcom/samsung/android/camera/core2/CamCapability;Landroid/view/Surface;)V",
+        "    return-void")) for i in (0, 1)],
+    (APP + "engine/core/CapabilityImpl.smali", 1, *body(
+        "public isVideoResolutionSupported(Lcom/sec/android/app/camera/interfaces/Resolution;)Z", "    const/4 v0, 0x1\n\n    return v0")),
+    # Panorama needs the horizontal view angle: 2 * atan(5.645 mm / 2 / 4.2 mm) = 67.8 degrees.
+    (CORE2 + "CamCapability.smali", 1, *body("public final Q(F)F", "    const v0, 0x4287999a\n\n    return v0")),
+    # Food: without the food finder (libFoodDetector) the frame starts in the middle and can be dragged.
+    (CORE2 + "node/Node.smali", 1, *body("public dummyInitialize()V", "    return-void")),
+    # 240 fps takes two streams only, preview (at 30 fps) and recorder. No third one for preview callbacks.
+    (CORE2 + "CamCapability.smali", 1, *body(
+        "public final w()Ljava/lang/Boolean;", "    sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;\n\n    return-object v0")),
+    (CORE2 + "maker/SlowMotionVideoMakerBase.smali", 1, r"(const/16 p1, )0x3c\n", r"\g<1>0x1e\n"),
+    # Super slow-mo at 240 fps, see DarSuperSlowPresenter.java.
+    (APP + "engine/core/MakerBuilder.smali", 1, "->MAKER_SUPER_SLOW_MOTION_VIDEO:", "->MAKER_SLOW_MOTION_VIDEO:"),
+    ssm("ShootingModeProviderImpl$1.smali", 2, "superslowmotion/SuperSlowMotionView", "slowmotion/SlowMotionView"),
+    ssm("ShootingModeProviderImpl$1.smali", 2, "superslowmotion/SuperSlowMotionPresenter", "slowmotion/DarSuperSlowPresenter"),
+    ssm("ShootingModeProviderImpl$1.smali", 1, "superslowmotion/SuperSlowMotionContract$View", "slowmotion/SlowMotionContract$View"),
+    ssm("ShootingModeQuickSettingControllerFactory$1.smali", 2, "superslowmotion/SuperSlowMotionQuickSettingController", "slowmotion/SlowMotionQuickSettingController"),
+    ssm("ShootingModeZoomControllerFactory$1.smali", 2, "superslowmotion/SuperSlowMotionZoomController", "slowmotion/SlowMotionZoomController"),
+    ssm("feature/a.smali", 2, "feature/SuperSlowMotionFeature", "feature/SlowMotionFeature"),
+    # Its stop button is the one of slow motion (0x13), it has none of its own (0x11).
+    (APP + "layer/keyscreen/centerbutton/CenterButtonView$11.smali", 1, r"(const/16 v9, )0x11\n", r"\g<1>0x13\n"),
 ], "SystemUI.apk": [
     # Pop-ups (and edge lighting) are on until the user turns them off, also when the setting was never written.
     ("smali*/com/android/systemui/statusbar/notification/interruption/NotificationInterruptStateProviderImpl$1.smali", 1,

@@ -37,7 +37,8 @@ SEC_FLOATING_FEATURE_FRAMEWORK_CONFIG_NAVIGATION_BAR_THEME=SupportLightNavigatio
 SEC_FLOATING_FEATURE_CAMERA_CONFIG_ACTION_CLASSIFIER=
 SEC_FLOATING_FEATURE_CAMERA_CONFIG_CAMID_UW=-1
 SEC_FLOATING_FEATURE_CAMERA_CONFIG_UW_DISTORTION_CORRECTION=0,0,0,0,0,0,0,0,0,0
-SEC_FLOATING_FEATURE_CAMERA_CONFIG_VENDOR_LIB_INFO=beauty.samsung.v4,face_landmark.arcsoft.v2_1,facial_attribute.samsung.v1,food.samsung.v1,mfhdr.arcsoft.v1,single_bokeh.samsung.v2,hifills.mpi.v1,localtm.samsung.v1_1,event_detection.samsung.v2,swldc.samsung.v1
+# - only what the ROM has a library for, the camera crashes on the others (food, hifills, localtm, swldc)
+SEC_FLOATING_FEATURE_CAMERA_CONFIG_VENDOR_LIB_INFO=beauty.samsung.v4,face_landmark.arcsoft.v2_1,facial_attribute.samsung.v1,mfhdr.arcsoft.v1,single_bokeh.samsung.v2,event_detection.samsung.v2
 SEC_FLOATING_FEATURE_CAMERA_CONFIG_WIDE_DISTORTION_CORRECTION=0,0,0,0,0,0,0,0,0,0
 SEC_FLOATING_FEATURE_CAMERA_DOCUMENTSCAN_SOLUTIONS=
 SEC_FLOATING_FEATURE_CAMERA_SUPPORT_CONTROLLING_WATCH=

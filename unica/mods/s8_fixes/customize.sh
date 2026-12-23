@@ -18,5 +18,12 @@ for f in "system/priv-app/SamsungCamera/SamsungCamera.apk" "system_ext/priv-app/
     EVAL "python3 \"$MODPATH/patch.py\" \"$APKTOOL_DIR/$f\"" || ABORT "$f does not match the patches"
 done
 
+# Super slow-mo (built from the .java next to it), in a file of its own: the others are full
+CAMERA_SMALI="$APKTOOL_DIR/system/priv-app/SamsungCamera/SamsungCamera.apk/smali_classes5"
+[ ! -d "$CAMERA_SMALI" ] || ABORT "SamsungCamera.apk already has a fifth class file"
+CAMERA_SMALI+="/com/sec/android/app/camera/shootingmode/slowmotion"
+EVAL "mkdir -p \"$CAMERA_SMALI\"" || exit 1
+EVAL "cp \"$MODPATH/DarSuperSlowPresenter.smali\" \"$CAMERA_SMALI\"" || exit 1
+
 LOG "- Accepting HDMI screens in /system/system/bin/surfaceflinger"
 EVAL "python3 \"$MODPATH/patch.py\" \"$WORK_DIR/system/system/bin/surfaceflinger\"" || ABORT "surfaceflinger does not match the patch"

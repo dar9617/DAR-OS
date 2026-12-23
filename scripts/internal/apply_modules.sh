@@ -134,7 +134,8 @@ elif [ ! -d "$1" ]; then
 fi
 
 while IFS= read -r f; do
-    APPLY_MODULE "$f"
+    # A module that runs ffmpeg would otherwise read the rest of this list and the modules after it never run
+    APPLY_MODULE "$f" < /dev/null
 done < <(find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
 
 exit 0

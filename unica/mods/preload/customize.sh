@@ -4,6 +4,11 @@ LOG "- Downloading Samsung Internet app"
 DOWNLOAD_FILE "$(GET_GALAXY_STORE_DOWNLOAD_URL "com.sec.android.app.sbrowser")" \
     "$WORK_DIR/system/system/preload/SBrowser/SBrowser.apk"
 
+# Samsung Calculator (the source firmware has none)
+LOG "- Downloading Samsung Calculator app"
+DOWNLOAD_FILE "$(GET_GALAXY_STORE_DOWNLOAD_URL "com.sec.android.app.popupcalculator")" \
+    "$WORK_DIR/system/system/preload/SecCalculator/SecCalculator.apk"
+
 while IFS= read -r i; do
     i="${i//$WORK_DIR\/system\//}"
 
