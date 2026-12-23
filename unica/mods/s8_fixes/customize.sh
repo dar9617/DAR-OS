@@ -15,3 +15,6 @@ for f in "system/priv-app/SamsungCamera/SamsungCamera.apk" "system_ext/priv-app/
     LOG "- Fixing ${f##*/}"
     EVAL "python3 \"$MODPATH/patch.py\" \"$APKTOOL_DIR/$f\"" || ABORT "$f does not match the patches"
 done
+
+LOG "- Accepting HDMI screens in /system/system/bin/surfaceflinger"
+EVAL "python3 \"$MODPATH/patch.py\" \"$WORK_DIR/system/system/bin/surfaceflinger\"" || ABORT "surfaceflinger does not match the patch"

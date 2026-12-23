@@ -1,8 +1,9 @@
-"""Smali fixes for SamsungCamera.apk (r9qxxx, 16.0.00.74) and SystemUI.apk (S901BXXSPGZK3).
+"""Fixes for SamsungCamera.apk (r9qxxx, 16.0.00.74), SystemUI.apk (S901BXXSPGZK3) and surfaceflinger (b0sxxx).
 
 The spots were found by Eend15 for the Galaxy S9 (Unofficial-Un1ca-9810, GPL-3.0).
 Every pattern has to match the exact number of times, otherwise the build stops.
 """
+import hashlib
 import pathlib
 import re
 import sys
@@ -34,8 +35,30 @@ PATCHES = {"SamsungCamera.apk": [
      r"\1    const/4 v3, 0x1\n\n    invoke-interface {p1, v1, v3}"),
 ]}
 
+# The display driver numbers an HDMI screen 256 and cannot name its port, so surfaceflinger gives it
+# port 0, the phone's own screen, and drops it: no DeX over a cable. Take the port from the number (256 >> 8).
+SURFACEFLINGER = "7dcb45d97b55230a5905dc39e7697f61f41080bc6a53f1a8db4bed8dd242f8b6"
+EXTERNAL_DISPLAY = [
+    (0x44D9D0, "f7feff97", "59290e94"),                                  # bl 0x7d7f34 instead of 0x44d5ac
+    (0x7D7F34, "00" * 12, "887e0853e87300399cd5f117"),                   # lsr w8, w20, #8; strb w8, [sp, #0x1c]; b 0x44d5ac
+]
+
+
+def surfaceflinger(path):
+    data = bytearray(path.read_bytes())
+    if hashlib.sha256(data).hexdigest() != SURFACEFLINGER:
+        sys.exit("unknown surfaceflinger, find the new offsets first")
+    for offset, old, new in EXTERNAL_DISPLAY:
+        old, new = bytes.fromhex(old), bytes.fromhex(new)
+        if data[offset:offset + len(old)] != old:
+            sys.exit(f"unexpected bytes at {offset:#x}")
+        data[offset:offset + len(new)] = new
+    path.write_bytes(data)
+
 
 def main(root):
+    if pathlib.Path(root).name == "surfaceflinger":
+        return surfaceflinger(pathlib.Path(root))
     for pattern, want, old, new in PATCHES[pathlib.Path(root).name]:
         done = 0
         for f in sorted(set(pathlib.Path(root).glob(pattern))):
