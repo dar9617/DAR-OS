@@ -32,8 +32,10 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq \
             attr ccache clang ffmpeg libbrotli-dev libbz2-dev \
             libgtest-dev libprotobuf-dev libunwind-dev libpcre2-dev \
-            libzstd-dev linux-modules-extra-$(uname -r) lld protobuf-compiler webp
-          sudo modprobe erofs f2fs
+            libzstd-dev lld protobuf-compiler webp
+          # EROFS images are opened through FUSE; only F2FS images need a kernel module.
+          sudo modprobe f2fs || { sudo apt-get install -yq "linux-modules-extra-$(uname -r)" && sudo modprobe f2fs; } \
+            || echo "::warning::f2fs is not available on kernel $(uname -r)"
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
