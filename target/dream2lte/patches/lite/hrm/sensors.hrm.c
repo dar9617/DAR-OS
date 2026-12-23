@@ -90,7 +90,11 @@ static void process(const struct event *e)
     int ready = 0;
     // ponytail: a phone at rest instead of the accelerometer, which another library owns. It only cancels hand
     // movement; if readings are poor while moving, wrap sensors.sensorhub.so too and pass its values.
+    // libhr.so overwrites x18, which newer Android code reserves
+    uint64_t x18;
+    __asm__ volatile("mov %0, x18" : "=r"(x18));
     hr_alg((int)e->data[0], (int)e->data[1], (int)e->data[2], &hr, &a, &b, &c, &ready, 0, 0, 9.81f);
+    __asm__ volatile("mov x18, %0" : : "r"(x18));
     if (!ready) return;
     struct event o = { .version = sizeof o, .time = e->time };
     if (on & 1 << HRM) {

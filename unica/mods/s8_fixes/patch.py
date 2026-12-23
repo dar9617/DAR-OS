@@ -1,4 +1,4 @@
-"""Fixes for SamsungCamera.apk (r9qxxx, 16.0.00.74), SystemUI.apk (S901BXXSPGZK3) and surfaceflinger (b0sxxx).
+"""Fixes for SamsungCamera.apk (r9qxxx, 16.0.00.74), SystemUI.apk and SecureFolder.apk (S901BXXSPGZK3), and surfaceflinger (b0sxxx).
 
 The spots were found by Eend15 for the Galaxy S9 (Unofficial-Un1ca-9810, GPL-3.0).
 Every pattern has to match the exact number of times, otherwise the build stops.
@@ -33,6 +33,11 @@ PATCHES = {"SamsungCamera.apk": [
     ("smali*/com/android/systemui/statusbar/notification/interruption/NotificationInterruptStateProviderImpl$1.smali", 1,
      r"(const-string v1, \"heads_up_notifications_enabled\"\n\n    const/4 v2, 0x0\n\n)    invoke-interface \{p1, v1, v2\}",
      r"\1    const/4 v3, 0x1\n\n    invoke-interface {p1, v1, v3}"),
+], "SecureFolder.apk": [
+    # The lock type page asks a service for "DeX on PC", which One UI 8 no longer has. Without the service it crashes.
+    ("smali*/com/samsung/knox/settings/securefolder/preference/data/preference/LockTypePreferenceData.smali", 1,
+     r"(?s)(\.method private final isDexOnPcMode\(Landroid/content/Context;\)Z\n).*?\n\.end method",
+     r"\1    .locals 1\n\n    const/4 v0, 0x0\n\n    return v0\n.end method"),
 ]}
 
 # The display driver numbers an HDMI screen 256 and cannot name its port, so surfaceflinger gives it

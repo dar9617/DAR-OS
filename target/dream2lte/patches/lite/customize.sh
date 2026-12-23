@@ -2,6 +2,13 @@ SKIPUNZIP=1
 
 ADD_TO_WORK_DIR "$MODPATH" "vendor" "etc/permissions/dream2lte_sensors.xml" 0 0 644 "u:object_r:vendor_configs_file:s0"
 
+# "enforce" keeps the phone from booting when one system app lacks one line in a permission list
+for p in "system" "system_ext" "product" "vendor"; do
+    if [ "$(GET_PROP "$p" "ro.control_privapp_permissions")" ]; then
+        SET_PROP "$p" "ro.control_privapp_permissions" "log"
+    fi
+done
+
 # Heart rate in Samsung Health: raw light values (sensors.bio.so) -> sensors.hrm.so + libhr.so -> HealthService -> Samsung Health
 # libhr.so and HealthService are the stock phone's own files (G955FXXUCDVG4), from a public dump of that firmware.
 STOCK="https://raw.githubusercontent.com/leddaz-dump-stash/samsung_dream2lte_dump/0af785506bb9f2126746b561dd583d36e2766144/system"

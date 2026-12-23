@@ -11,7 +11,9 @@ done
 
 DECODE_APK "system" "system/priv-app/SamsungCamera/SamsungCamera.apk"
 DECODE_APK "system_ext" "priv-app/SystemUI/SystemUI.apk"
-for f in "system/priv-app/SamsungCamera/SamsungCamera.apk" "system_ext/priv-app/SystemUI/SystemUI.apk"; do
+DECODE_APK "system" "system/priv-app/SecureFolder/SecureFolder.apk"
+for f in "system/priv-app/SamsungCamera/SamsungCamera.apk" "system_ext/priv-app/SystemUI/SystemUI.apk" \
+    "system/priv-app/SecureFolder/SecureFolder.apk"; do
     LOG "- Fixing ${f##*/}"
     EVAL "python3 \"$MODPATH/patch.py\" \"$APKTOOL_DIR/$f\"" || ABORT "$f does not match the patches"
 done

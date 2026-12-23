@@ -87,6 +87,8 @@ HARDWARE = {
     "Edge": ["system/system/system_ext/priv-app/SystemUI/SystemUI.apk", "system/system/priv-app/TaskEdgePanel*/*.apk"],
     "Samsung DeX": ["system/system/priv-app/KnoxDesktopLauncher/*.apk", "system/system/priv-app/DesktopModeUiService/*.apk",
                     "system/system/etc/permissions/*desktopmode*.xml"],
+    "Secure Folder": ["system/system/priv-app/SecureFolder/SecureFolder.apk", "system/system/priv-app/KnoxCore/KnoxCore.apk",
+                      "system/system/etc/permissions/privapp-permissions-com.samsung.knox.securefolder.xml"],
     "GPS": ["vendor/bin/hw/gpsd", "vendor/bin/hw/vendor.samsung.hardware.gnss@2.0-service"],
     "Detak jantung": ["vendor/lib64/sensors.bio.so", "vendor/lib64/sensors.hrm.so", "vendor/lib64/libhr.so",
                       "system/system/priv-app/HealthService/HealthService.apk"],
@@ -134,6 +136,22 @@ def switches(work):
             print(f"- `{line.strip()}`")
 
 
+def boot_blockers(work):
+    """With "enforce" one missing line in a permission list keeps the phone from booting."""
+    bad = [os.path.relpath(f, work) for f in glob.glob(os.path.join(work, "**/build.prop"), recursive=True)
+           if re.search(r"^ro\.control_privapp_permissions=enforce", open(f, errors="replace").read(), re.M)]
+    print(f"\n### Penghalang booting\n\n{', '.join(bad) or 'tidak ada'}")
+    return bool(bad)
+
+
+def nfc(work):
+    print("\n### Pengaturan NFC\n")
+    for f in sorted(glob.glob(os.path.join(work, "system/system/etc/libnfc*.conf"))):
+        for line in open(f, errors="replace"):
+            if line.strip() and not line.startswith("#"):
+                print(f"- `{line.strip()}` ({os.path.basename(f)})")
+
+
 def main(work, zf, cfg):
     limits = dict(re.findall(r'^TARGET_(\w+)_PARTITION_SIZE="?(\d+)"?', open(cfg).read(), re.M))
     failed = False
@@ -178,7 +196,8 @@ def main(work, zf, cfg):
     features(work)
     switches(work)
     props(work)
-    return failed
+    nfc(work)
+    return boot_blockers(work) or failed
 
 
 if __name__ == "__main__":
