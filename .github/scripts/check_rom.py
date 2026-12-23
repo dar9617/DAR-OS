@@ -136,6 +136,17 @@ def switches(work):
             print(f"- `{line.strip()}`")
 
 
+def heart_rate(work):
+    """sensors.hrm.so assumes that the system does not calculate the heart rate and that it defines these permissions."""
+    print("\n### Detak jantung di sistem\n")
+    for lib in sorted(glob.glob(os.path.join(work, "system/system/lib*/libsensorservice.so"))):
+        words = sorted({w.decode() for w in re.findall(rb"[ -~]{4,}", open(lib, "rb").read()) if re.search(rb"(?i)libhr|hrm|heart", w)})
+        print(f"- `{os.path.relpath(lib, work)}`: {', '.join(words[:20]) or 'tidak menghitung sendiri'}")
+    with zipfile.ZipFile(os.path.join(work, "system/system/framework/framework-res.apk")) as z:
+        text = z.read("AndroidManifest.xml").replace(b"\0", b"")
+    print("- izin:", ", ".join(sorted({p.decode() for p in re.findall(rb"com\.samsung\.permission\.(?:SSENSOR|HRM)[A-Z_]*", text)})) or "TIDAK ADA")
+
+
 def boot_blockers(work):
     """With "enforce" one missing line in a permission list keeps the phone from booting."""
     bad = [os.path.relpath(f, work) for f in glob.glob(os.path.join(work, "**/build.prop"), recursive=True)
@@ -197,6 +208,7 @@ def main(work, zf, cfg):
     switches(work)
     props(work)
     nfc(work)
+    heart_rate(work)
     return boot_blockers(work) or failed
 
 

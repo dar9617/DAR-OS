@@ -109,7 +109,8 @@ SMALI_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelli
     > /dev/null
 
 # Show Vulkan renderer toggle if required
-if [[ "$(GET_PROP "ro.hwui.use_vulkan")" != "true" ]]; then
+# Not on exynos8895: turning it on leaves the phone in a bootloop. Without the prop the toggle is hidden.
+if [[ "$TARGET_PLATFORM" != "exynos8895" ]] && [[ "$(GET_PROP "ro.hwui.use_vulkan")" != "true" ]]; then
     SET_PROP "system" "persist.sys.unica.vulkan" "false"
 fi
 
