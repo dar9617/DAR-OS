@@ -1025,3 +1025,8 @@ service pageboostd /system/bin/pageboostd
     group system mount radio net_bt sdcard_rw shell media media_rw
     socket pageboostd seqpacket 0660 system system
     disabled
+
+# Cap the big cores at 2.0 GHz (stock 2.3, kernel 2.5) for less heat: the power profile
+# lists 470 mA there versus 643 and 745. Raise the value if apps feel slow.
+on property:sys.boot_completed=1
+    write /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq 2002000

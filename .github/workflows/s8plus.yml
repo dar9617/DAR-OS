@@ -7,10 +7,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: s8plus
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-24.04

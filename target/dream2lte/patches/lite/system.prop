@@ -1,0 +1,2 @@
+# Disable live blur by default (toggle stays in UN1CA settings)
+persist.sys.unica.nativeblur=false

@@ -70,6 +70,17 @@ def main(work, zf, cfg):
     print(f"\n### Library yang tidak ditemukan ({len(missing)} dari {len(elfs)} file ELF; bisa berada di APEX)\n")
     for (lib, bits), users in sorted(missing.items(), key=lambda x: -len(x[1])):
         print(f"- `{lib}` ({bits}-bit): {len(users)} pemakai, mis. `{users[0]}`")
+
+    apps = []
+    for d, sub, _ in os.walk(work):
+        if os.path.basename(d) in ("app", "priv-app"):
+            for a in sub:
+                size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(os.path.join(d, a))
+                           for f in fs if not os.path.islink(os.path.join(r, f)))
+                apps.append((size, os.path.relpath(os.path.join(d, a), work)))
+    print(f"\n### Aplikasi bawaan ({len(apps)}, {sum(a[0] for a in apps)/2**20:.0f} MB)\n")
+    for size, a in sorted(apps, reverse=True):
+        print(f"- {size/2**20:.1f} MB `{a}`")
     return failed
 
 
