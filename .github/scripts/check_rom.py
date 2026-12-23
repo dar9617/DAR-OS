@@ -110,10 +110,25 @@ def props(work):
                         print(f"- `{line.strip()}` ({os.path.relpath(f, work)})")
 
 
+# What a stock Galaxy S8+ (G955FXXUCDVG4) declares. Apps hide functions whose feature is missing.
+FEATURES = """bluetooth bluetooth_le camera camera.autofocus camera.flash camera.front fingerprint location.gps nfc nfc.hce nfc.hcef
+opengles.aep sensor.accelerometer sensor.barometer sensor.compass sensor.gyroscope sensor.heartrate sensor.hifi_sensors sensor.light
+sensor.proximity sensor.stepcounter sensor.stepdetector telephony telephony.gsm touchscreen.multitouch.jazzhand usb.accessory usb.host
+wifi wifi.direct""".split()
+
+
+def features(work):
+    have = set()
+    for f in glob.glob(os.path.join(work, "**/etc/permissions/*.xml"), recursive=True):
+        have |= set(re.findall(r'<feature name="android\.hardware\.([^"]+)"', open(f, errors="replace").read()))
+    gone = [f for f in FEATURES if f not in have]
+    print(f"\n### Fitur bawaan S8+ yang tidak dideklarasikan\n\n{', '.join(gone) or 'tidak ada'}")
+
+
 def switches(work):
     print("\n### Sakelar fitur\n")
     for line in open(os.path.join(work, "system/system/etc/floating_feature.xml"), errors="replace"):
-        if re.search(r"DOLBY|SOUNDALIVE|AOD|EDGE|DEX|DESKTOP|NFC|COCKTAIL|AVATAR|IRIS|BIOAUTH|VENDOR_LIB_INFO|CAMID", line):
+        if re.search(r"DOLBY|SOUNDALIVE|AOD|EDGE|DEX|DESKTOP|NFC|COCKTAIL|AVATAR|IRIS|BIOAUTH|VENDOR_LIB_INFO|CAMID|BRIEF_NOTIFICATION|LED_INDICATOR|BATTERY_SUPPORT|MDNIE|SMART_MIRRORING", line):
             print(f"- `{line.strip()}`")
 
 
@@ -158,6 +173,7 @@ def main(work, zf, cfg):
         print(f"- {size/2**20:.1f} MB `{a}`")
     hardware(work)
     services(work)
+    features(work)
     switches(work)
     props(work)
     return failed
