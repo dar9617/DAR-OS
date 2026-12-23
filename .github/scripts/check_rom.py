@@ -2,7 +2,7 @@
 """Offline checks on a built ROM. Usage: check_rom.py <work_dir> <target_files.zip> <config.sh>
 Exits 1 if an image exceeds its partition. Missing libraries are only listed:
 ponytail: libs inside APEX/linker namespaces are not resolved, so that list is a hint, not proof."""
-import collections, os, re, struct, subprocess, sys, zipfile
+import collections, glob, os, re, struct, subprocess, sys, zipfile
 
 READELF = os.environ.get("READELF", "readelf")
 
@@ -60,6 +60,38 @@ def services(work):
     print("\n".join(sorted(missing)))
 
 
+# The files each function cannot work without. Present does not mean that it works: only the phone shows that.
+HARDWARE = {
+    "Wi-Fi": ["vendor/bin/hw/wpa_supplicant", "vendor/bin/hw/android.hardware.wifi@1.0-service", "vendor/bin/hw/macloader",
+              "vendor/firmware/bcmdhd_sta.bin_b0", "vendor/firmware/nvram.txt_*_b0"],
+    "Hotspot": ["vendor/bin/hw/hostapd"],
+    "Seluler": ["vendor/bin/cbd", "vendor/bin/hw/rild", "vendor/lib64/libsec-ril.so", "vendor/bin/secril_config_svc",
+                "vendor/etc/vintf/manifest/vendor.samsung.hardware.radio_manifest_2_33.xml"],
+    "VoLTE dan VoWiFi": ["system/system/priv-app/imsservice", "system/system/priv-app/EpdgService"],
+    "Smart View": ["system/system/bin/remotedisplay", "system/system/lib/libremotedisplay_wfd.so",
+                   "system/system/lib/libremotedisplayservice.so", "system/system/lib/libtsmux.so",
+                   "vendor/etc/permissions/android.hardware.wifi.direct.xml"],
+    "Bluetooth": ["vendor/bin/hw/android.hardware.bluetooth@1.0-service", "vendor/firmware/bcm4361B0_*.hcd"],
+    "Layar dan DeX": ["vendor/lib64/hw/hwcomposer.exynos8895.so", "vendor/lib64/hw/gralloc.exynos8895.so", "vendor/lib64/egl/libGLES_mali.so"],
+    "Audio": ["vendor/bin/hw/android.hardware.audio.service", "vendor/lib/hw/audio.primary.universal8895.so"],
+    "Kamera": ["vendor/bin/hw/vendor.samsung.hardware.camera.provider@4.0-service", "vendor/lib/hw/camera.universal8895.so"],
+    "Aplikasi kamera": ["system/system/priv-app/*Camera*/*.apk"],
+    "Sidik jari": ["vendor/bin/hw/vendor.samsung.hardware.biometrics.fingerprint@3.0-service"],
+    "Iris": ["vendor/bin/hw/*iris*"],
+    "Baterai dan charger": ["vendor/bin/hw/vendor.samsung.hardware.health-service"],
+    "NFC": ["vendor/bin/hw/sec.android.hardware.nfc@1.2-service"],
+    "GPS": ["vendor/bin/hw/gpsd", "vendor/bin/hw/vendor.samsung.hardware.gnss@2.0-service"],
+    "Sensor dan getar": ["vendor/bin/hw/android.hardware.sensors@1.0-service", "vendor/bin/hw/vendor.samsung.hardware.vibrator-service"],
+}
+
+
+def hardware(work):
+    print("\n### Kelengkapan perangkat keras\n\n| Fungsi | Hasil |\n|---|---|")
+    for name, files in HARDWARE.items():
+        gone = [f for f in files if not glob.glob(os.path.join(work, f))]
+        print(f"| {name} | {'lengkap' if not gone else 'KURANG: ' + ', '.join(f'`{f}`' for f in gone)} |")
+
+
 def props(work):
     print("\n### Setelan memori\n")
     for d, _, names in os.walk(work):
@@ -110,6 +142,7 @@ def main(work, zf, cfg):
     print(f"\n### Aplikasi bawaan ({len(apps)}, {sum(a[0] for a in apps)/2**20:.0f} MB)\n")
     for size, a in sorted(apps, reverse=True):
         print(f"- {size/2**20:.1f} MB `{a}`")
+    hardware(work)
     services(work)
     props(work)
     return failed
