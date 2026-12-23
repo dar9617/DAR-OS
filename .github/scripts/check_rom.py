@@ -88,6 +88,8 @@ HARDWARE = {
     "Samsung DeX": ["system/system/priv-app/KnoxDesktopLauncher/*.apk", "system/system/priv-app/DesktopModeUiService/*.apk",
                     "system/system/etc/permissions/*desktopmode*.xml"],
     "GPS": ["vendor/bin/hw/gpsd", "vendor/bin/hw/vendor.samsung.hardware.gnss@2.0-service"],
+    "Detak jantung": ["vendor/lib64/sensors.bio.so", "vendor/lib64/sensors.hrm.so", "vendor/lib64/libhr.so",
+                      "system/system/priv-app/HealthService/HealthService.apk"],
     "Sensor dan getar": ["vendor/bin/hw/android.hardware.sensors@1.0-service", "vendor/bin/hw/vendor.samsung.hardware.vibrator-service"],
 }
 

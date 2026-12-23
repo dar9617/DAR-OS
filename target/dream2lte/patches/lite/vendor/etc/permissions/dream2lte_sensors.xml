@@ -5,4 +5,5 @@
     <feature name="android.hardware.sensor.heartrate" />
     <feature name="android.hardware.sensor.hifi_sensors" />
     <feature name="android.hardware.sensor.proximity" />
+    <feature name="com.sec.feature.spo2" />
 </permissions>
