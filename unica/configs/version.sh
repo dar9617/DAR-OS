@@ -11,7 +11,7 @@ VERSION_PATCH=0
 # Version name
 ROM_VERSION="${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
 # Codename
-ROM_CODENAME="S8Lite"
+ROM_CODENAME="DAR OS"
 # Append "+" to version name if commits have been added since the last tag
 LATEST_TAG="$(git describe --tags --abbrev=0 2> /dev/null)"
 if [ "$LATEST_TAG" ]; then

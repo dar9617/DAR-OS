@@ -1,0 +1,4 @@
+id=zz_name
+name=DAR OS
+author=dar9617
+description=Shows the DAR OS name in Settings and the setup wizard. Runs after the other mods.
