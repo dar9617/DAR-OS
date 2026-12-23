@@ -4,194 +4,139 @@ Date: Sat, 30 Aug 2025 00:37:42 +0200
 Subject: [PATCH] Nuke Knox SDP
 
 UN1CA: this patch is not complete! Please check unica/mods/deknox/customize.sh for more info.
+
+Adapted to SM-S901B S901BXXSPGZK3: UserManagerService lambda numbering
+already matches the post-SDP state for Lambda2-Lambda5 in this build,
+Lambda6 (SDP welcomeNewUser consumer) becomes the ThrowingSupplier,
+and the createUser SDP welcome block / isDeviceRootKeyInstalled /
+SecureUtil call sites are adapted to the GZK3 register allocation.
 ---
- .../StorageManagerService$Callbacks.smali     |  107 +-
- smali/com/android/server/am/ProcessList.smali |  290 +-
- ...Controller$$ExternalSyntheticLambda2.smali |  285 +-
- .../android/server/am/UserController.smali    |  428 +-
- .../DevicePolicyManagerService$Injector.smali |   57 -
- .../DevicePolicyManagerService.smali          |    4 -
- .../server/enterprise/EDMProxyService.smali   |    4 +-
- .../container/KnoxMUMContainerPolicy.smali    | 1057 +--
- ...wordPolicy$$ExternalSyntheticLambda1.smali |   66 +
- ...rdPolicy$$ExternalSyntheticLambda11.smali} |   18 +-
- ...rdPolicy$$ExternalSyntheticLambda14.smali} |   22 +-
- ...rdPolicy$$ExternalSyntheticLambda17.smali} |   18 +-
- ...wordPolicy$$ExternalSyntheticLambda2.smali |  192 +-
- ...rdPolicy$$ExternalSyntheticLambda20.smali} |   42 +-
- ...rdPolicy$$ExternalSyntheticLambda24.smali} |   10 +-
- ...rdPolicy$$ExternalSyntheticLambda26.smali} |   22 +-
- ...wordPolicy$$ExternalSyntheticLambda3.smali |  192 +-
- ...wordPolicy$$ExternalSyntheticLambda4.smali |  352 +-
- ...rdPolicy$$ExternalSyntheticLambda42.smali} |   26 +-
- ...rdPolicy$$ExternalSyntheticLambda46.smali} |    2 +-
- ...wordPolicy$$ExternalSyntheticLambda5.smali |  360 +-
- ...ordPolicy$$ExternalSyntheticLambda51.smali |  100 +
- ...ordPolicy$$ExternalSyntheticLambda52.smali |   86 +-
- ...ordPolicy$$ExternalSyntheticLambda53.smali |   40 -
- ...wordPolicy$$ExternalSyntheticLambda6.smali |  200 +-
- ...wordPolicy$$ExternalSyntheticLambda7.smali |  587 +-
- ...wordPolicy$$ExternalSyntheticLambda8.smali |  639 --
- ...ordPolicy$$ExternalSyntheticLambda9.smali} |   56 +-
- ...ordPolicy$$ExternalSyntheticOutline0.smali |   18 -
- .../enterprise/security/PasswordPolicy.smali  |  265 +-
- .../knox/ContainerDependencyWrapper.smali     |    4 -
- ...gerService$$ExternalSyntheticLambda0.smali |    8 +-
- .../server/knox/dar/DarManagerService.smali   | 8109 ++++-------------
- .../com/android/server/knox/dar/DarUtil.smali |  229 +-
- .../server/knox/dar/KeyProtector.smali        |  178 +-
- .../android/server/knox/dar/SecureUtil.smali  |   97 -
- .../nativedaemon/DualDARDaemonProxy.smali     |    4 +-
- .../knox/dar/sdp/SdpDatabaseCache$1.smali     |   63 -
- .../sdp/SdpDatabaseCache$DatabaseHelper.smali |   49 -
- .../knox/dar/sdp/SdpDatabaseCache.smali       |  556 --
- ...anagerImpl$$ExternalSyntheticLambda0.smali |   90 -
- ...anagerImpl$$ExternalSyntheticLambda1.smali |  154 -
- ...anagerImpl$$ExternalSyntheticLambda2.smali |   74 -
- ...anagerImpl$$ExternalSyntheticLambda3.smali |   57 -
- ...anagerImpl$$ExternalSyntheticLambda4.smali |   64 -
- .../knox/dar/sdp/SdpManagerImpl$1.smali       |  287 -
- .../knox/dar/sdp/SdpManagerImpl$3.smali       |  326 -
- .../dar/sdp/SdpManagerImpl$ListenerRoll.smali |   23 -
- .../SdpManagerImpl$SdpEngineDatabase.smali    | 1300 ---
- .../dar/sdp/SdpManagerImpl$SdpHandler.smali   |  916 --
- .../sdp/SdpManagerImpl$SdpLocalService.smali  |   78 -
- ...gerImpl$SdpManagerImplBinderListener.smali |  111 -
- ...nagerProxy$$ExternalSyntheticLambda0.smali |   42 -
- .../sdp/SdpManagerImpl$SdpManagerProxy.smali  |  148 -
- ...teListener$$ExternalSyntheticLambda0.smali |  114 -
- .../sdp/SdpManagerImpl$StateListener.smali    |  200 -
- ...LockClient$$ExternalSyntheticLambda0.smali |   66 -
- ...LockClient$$ExternalSyntheticLambda1.smali |   54 -
- ...LockClient$$ExternalSyntheticLambda2.smali |   66 -
- .../SdpManagerImpl$VirtualLockClient.smali    |  326 -
- .../server/knox/dar/sdp/SdpManagerImpl.smali  | 6297 +------------
- .../knox/dar/sdp/SdpManagerInternal.smali     |    3 +
- .../knox/dar/sdp/engine/SdpPolicy.smali       |  325 -
- ...r$SdpPolicyDatabase$PolicyXmlHandler.smali |  285 -
- .../SdpServiceKeeper$SdpPolicyDatabase.smali  |  922 --
- .../dar/sdp/engine/SdpServiceKeeper.smali     |  888 --
- ...gsService$$ExternalSyntheticLambda12.smali |   14 -
- ...gsService$$ExternalSyntheticLambda13.smali |  518 +-
- ...gsService$$ExternalSyntheticLambda14.smali |  532 ++
- ...gsService$$ExternalSyntheticLambda20.smali |   64 -
- ...gsService$$ExternalSyntheticLambda21.smali |   22 +-
- ...ngsService$$ExternalSyntheticLambda4.smali |  114 +-
- .../locksettings/LockSettingsService$2.smali  |   93 +-
- .../LockSettingsService$DarLockSettings.smali |  192 +-
- .../LockSettingsService$Injector$1.smali      |  462 +-
- .../LockSettingsService$Lifecycle.smali       |  585 +-
- ...ckSettings$$ExternalSyntheticLambda0.smali |   42 -
- ...ckSettings$$ExternalSyntheticLambda5.smali |  266 -
- ...ckSettings$$ExternalSyntheticLambda6.smali |   96 -
- .../locksettings/LockSettingsService.smali    | 3521 ++++---
- .../locksettings/LockSettingsStorage.smali    |   45 +-
- .../locksettings/RebootEscrowManager.smali    |  114 +-
- .../SyntheticPasswordCrypto.smali             |  407 -
- ...sswordManager$AuthenticationSdpToken.smali |    7 -
- ...yntheticPasswordManager$PasswordData.smali |   49 +-
- ...ordManager$$ExternalSyntheticLambda0.smali |   50 -
- ...ordManager$$ExternalSyntheticLambda1.smali |  116 -
- ...dManager$SdpSyntheticPasswordManager.smali | 1756 +---
- ...ticPasswordManager$SyntheticPassword.smali |  225 -
- .../SyntheticPasswordManager$TokenData.smali  |    2 -
- .../SyntheticPasswordManager.smali            | 3499 +++----
- ...yntheticPasswordMdfpp$KeyingMaterial.smali |  128 -
- .../SyntheticPasswordMdfpp$Utils.smali        |   26 -
- .../locksettings/SyntheticPasswordMdfpp.smali |  195 -
- .../android/server/pm/ComputerEngine.smali    |    8 +-
- ...geManagerService$IPackageManagerImpl.smali |  165 +-
- .../server/pm/PackageManagerService.smali     |   73 -
- .../server/pm/PersonaManagerService$2.smali   |    6 +-
- .../server/pm/PersonaManagerService.smali     |  113 +-
- ...viceHelper$$ExternalSyntheticLambda0.smali |  147 +-
- ...viceHelper$$ExternalSyntheticLambda1.smali |   24 -
- ...viceHelper$$ExternalSyntheticLambda2.smali |  131 +-
- ...viceHelper$$ExternalSyntheticLambda3.smali |   44 +
- ...viceHelper$$ExternalSyntheticLambda4.smali |   52 +-
- .../server/pm/PersonaServiceHelper.smali      |    8 +-
- .../server/pm/RemovePackageHelper.smali       |  246 +-
- ...erService$$ExternalSyntheticLambda11.smali |   36 -
- ...gerService$$ExternalSyntheticLambda2.smali |   72 +-
- ...gerService$$ExternalSyntheticLambda3.smali |   72 +-
- ...gerService$$ExternalSyntheticLambda4.smali |   33 +-
- ...gerService$$ExternalSyntheticLambda5.smali |   41 +-
- ...gerService$$ExternalSyntheticLambda6.smali |   66 +-
- ...gerService$$ExternalSyntheticLambda7.smali |   84 -
- ...erService$$ExternalSyntheticLambda8.smali} |   14 +-
- ...gerService$$ExternalSyntheticLambda9.smali |  100 +-
- .../pm/UserManagerService$LifeCycle.smali     |    8 +-
- .../server/pm/UserManagerService.smali        | 1066 ++-
- .../server/trust/TrustAgentWrapper$3.smali    |    4 +-
- ...gerService$$ExternalSyntheticLambda0.smali |   34 +-
- ...gerService$$ExternalSyntheticLambda1.smali |   75 +-
- ...gerService$$ExternalSyntheticLambda2.smali |   65 +-
- ...gerService$$ExternalSyntheticLambda3.smali |   82 -
- .../server/trust/TrustManagerService$3.smali  |   83 +-
- .../server/trust/TrustManagerService.smali    |   64 +-
- ...ServiceExt$$ExternalSyntheticLambda5.smali |   84 +-
- .../wm/ActivityTaskManagerServiceExt.smali    |   66 +-
- 126 files changed, 9282 insertions(+), 35082 deletions(-)
- create mode 100644 smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda1.smali
- rename smali/com/android/server/enterprise/security/{PasswordPolicy$$ExternalSyntheticLambda12.smali => PasswordPolicy$$ExternalSyntheticLambda11.smali} (82%)
- rename smali/com/android/server/enterprise/security/{PasswordPolicy$$ExternalSyntheticLambda15.smali => PasswordPolicy$$ExternalSyntheticLambda14.smali} (90%)
- rename smali/com/android/server/enterprise/security/{PasswordPolicy$$ExternalSyntheticLambda18.smali => PasswordPolicy$$ExternalSyntheticLambda17.smali} (79%)
- rename smali/com/android/server/enterprise/security/{PasswordPolicy$$ExternalSyntheticLambda21.smali => PasswordPolicy$$ExternalSyntheticLambda20.smali} (82%)
- rename smali/com/android/server/enterprise/security/{PasswordPolicy$$ExternalSyntheticLambda25.smali => PasswordPolicy$$ExternalSyntheticLambda24.smali} (96%)
- rename smali/com/android/server/enterprise/security/{PasswordPolicy$$ExternalSyntheticLambda27.smali => PasswordPolicy$$ExternalSyntheticLambda26.smali} (77%)
- rename smali/com/android/server/enterprise/security/{PasswordPolicy$$ExternalSyntheticLambda43.smali => PasswordPolicy$$ExternalSyntheticLambda42.smali} (82%)
- rename smali/com/android/server/enterprise/security/{PasswordPolicy$$ExternalSyntheticLambda47.smali => PasswordPolicy$$ExternalSyntheticLambda46.smali} (91%)
- create mode 100644 smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda51.smali
- delete mode 100644 smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda53.smali
- delete mode 100644 smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda8.smali
- rename smali/com/android/server/enterprise/security/{PasswordPolicy$$ExternalSyntheticLambda10.smali => PasswordPolicy$$ExternalSyntheticLambda9.smali} (76%)
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpDatabaseCache$1.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpDatabaseCache$DatabaseHelper.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpDatabaseCache.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda0.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda1.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda2.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda3.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda4.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$1.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$3.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$ListenerRoll.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpEngineDatabase.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpHandler.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpLocalService.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerImplBinderListener.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerProxy$$ExternalSyntheticLambda0.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerProxy.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$StateListener$$ExternalSyntheticLambda0.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$StateListener.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda0.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda1.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda2.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient.smali
- create mode 100644 smali/com/android/server/knox/dar/sdp/SdpManagerInternal.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/engine/SdpPolicy.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper$SdpPolicyDatabase$PolicyXmlHandler.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper$SdpPolicyDatabase.smali
- delete mode 100644 smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper.smali
- create mode 100644 smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda14.smali
- delete mode 100644 smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda20.smali
- delete mode 100644 smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda0.smali
- delete mode 100644 smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda5.smali
- delete mode 100644 smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda6.smali
- delete mode 100644 smali/com/android/server/locksettings/SyntheticPasswordManager$AuthenticationSdpToken.smali
- delete mode 100644 smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager$$ExternalSyntheticLambda0.smali
- delete mode 100644 smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager$$ExternalSyntheticLambda1.smali
- delete mode 100644 smali/com/android/server/locksettings/SyntheticPasswordMdfpp$KeyingMaterial.smali
- delete mode 100644 smali/com/android/server/locksettings/SyntheticPasswordMdfpp$Utils.smali
- delete mode 100644 smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda1.smali
- create mode 100644 smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda3.smali
- delete mode 100644 smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda11.smali
- delete mode 100644 smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda7.smali
- rename smali_classes2/com/android/server/pm/{UserManagerService$$ExternalSyntheticLambda10.smali => UserManagerService$$ExternalSyntheticLambda8.smali} (82%)
- delete mode 100644 smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda3.smali
+ smali/com/android/server/StorageManagerService$Callbacks.smali  |  107 +-
+ smali/com/android/server/am/ProcessList.smali                   |  290 +-
+ .../server/am/UserController$$ExternalSyntheticLambda2.smali    |  285 +-
+ smali/com/android/server/am/UserController.smali                |  428 +-
+ .../devicepolicy/DevicePolicyManagerService$Injector.smali      |   57 -
+ .../server/devicepolicy/DevicePolicyManagerService.smali        |    4 -
+ smali/com/android/server/enterprise/EDMProxyService.smali       |    4 +-
+ .../server/enterprise/container/KnoxMUMContainerPolicy.smali    | 1057 ++--
+ .../security/PasswordPolicy$$ExternalSyntheticLambda1.smali     |   66 +
+ ...12.smali => PasswordPolicy$$ExternalSyntheticLambda11.smali} |   18 +-
+ ...15.smali => PasswordPolicy$$ExternalSyntheticLambda14.smali} |   22 +-
+ ...18.smali => PasswordPolicy$$ExternalSyntheticLambda17.smali} |   18 +-
+ .../security/PasswordPolicy$$ExternalSyntheticLambda2.smali     |  192 +-
+ ...21.smali => PasswordPolicy$$ExternalSyntheticLambda20.smali} |   42 +-
+ ...25.smali => PasswordPolicy$$ExternalSyntheticLambda24.smali} |   10 +-
+ ...27.smali => PasswordPolicy$$ExternalSyntheticLambda26.smali} |   22 +-
+ .../security/PasswordPolicy$$ExternalSyntheticLambda3.smali     |  192 +-
+ .../security/PasswordPolicy$$ExternalSyntheticLambda4.smali     |  352 +-
+ ...43.smali => PasswordPolicy$$ExternalSyntheticLambda42.smali} |   26 +-
+ ...47.smali => PasswordPolicy$$ExternalSyntheticLambda46.smali} |    2 +-
+ .../security/PasswordPolicy$$ExternalSyntheticLambda5.smali     |  360 +-
+ .../security/PasswordPolicy$$ExternalSyntheticLambda51.smali    |  100 +
+ .../security/PasswordPolicy$$ExternalSyntheticLambda52.smali    |   86 +-
+ .../security/PasswordPolicy$$ExternalSyntheticLambda53.smali    |   40 -
+ .../security/PasswordPolicy$$ExternalSyntheticLambda6.smali     |  200 +-
+ .../security/PasswordPolicy$$ExternalSyntheticLambda7.smali     |  587 +-
+ .../security/PasswordPolicy$$ExternalSyntheticLambda8.smali     |  639 ---
+ ...a10.smali => PasswordPolicy$$ExternalSyntheticLambda9.smali} |   56 +-
+ .../security/PasswordPolicy$$ExternalSyntheticOutline0.smali    |   18 -
+ .../com/android/server/enterprise/security/PasswordPolicy.smali |  265 +-
+ smali/com/android/server/knox/ContainerDependencyWrapper.smali  |    4 -
+ .../knox/dar/DarManagerService$$ExternalSyntheticLambda0.smali  |    8 +-
+ smali/com/android/server/knox/dar/DarManagerService.smali       | 8109 ++++++---------------------
+ smali/com/android/server/knox/dar/DarUtil.smali                 |  229 +-
+ smali/com/android/server/knox/dar/KeyProtector.smali            |  178 +-
+ smali/com/android/server/knox/dar/SecureUtil.smali              |   97 -
+ .../server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy.smali  |    4 +-
+ smali/com/android/server/knox/dar/sdp/SdpDatabaseCache$1.smali  |   63 -
+ .../server/knox/dar/sdp/SdpDatabaseCache$DatabaseHelper.smali   |   49 -
+ smali/com/android/server/knox/dar/sdp/SdpDatabaseCache.smali    |  556 --
+ .../knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda0.smali |   90 -
+ .../knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda1.smali |  154 -
+ .../knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda2.smali |   74 -
+ .../knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda3.smali |   57 -
+ .../knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda4.smali |   64 -
+ smali/com/android/server/knox/dar/sdp/SdpManagerImpl$1.smali    |  287 -
+ smali/com/android/server/knox/dar/sdp/SdpManagerImpl$3.smali    |  326 --
+ .../server/knox/dar/sdp/SdpManagerImpl$ListenerRoll.smali       |   23 -
+ .../server/knox/dar/sdp/SdpManagerImpl$SdpEngineDatabase.smali  | 1300 -----
+ .../android/server/knox/dar/sdp/SdpManagerImpl$SdpHandler.smali |  916 ---
+ .../server/knox/dar/sdp/SdpManagerImpl$SdpLocalService.smali    |   78 -
+ .../dar/sdp/SdpManagerImpl$SdpManagerImplBinderListener.smali   |  111 -
+ ...pManagerImpl$SdpManagerProxy$$ExternalSyntheticLambda0.smali |   42 -
+ .../server/knox/dar/sdp/SdpManagerImpl$SdpManagerProxy.smali    |  148 -
+ ...SdpManagerImpl$StateListener$$ExternalSyntheticLambda0.smali |  114 -
+ .../server/knox/dar/sdp/SdpManagerImpl$StateListener.smali      |  200 -
+ ...anagerImpl$VirtualLockClient$$ExternalSyntheticLambda0.smali |   66 -
+ ...anagerImpl$VirtualLockClient$$ExternalSyntheticLambda1.smali |   54 -
+ ...anagerImpl$VirtualLockClient$$ExternalSyntheticLambda2.smali |   66 -
+ .../server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient.smali  |  326 --
+ smali/com/android/server/knox/dar/sdp/SdpManagerImpl.smali      | 6297 +--------------------
+ smali/com/android/server/knox/dar/sdp/SdpManagerInternal.smali  |    3 +
+ smali/com/android/server/knox/dar/sdp/engine/SdpPolicy.smali    |  325 --
+ .../SdpServiceKeeper$SdpPolicyDatabase$PolicyXmlHandler.smali   |  285 -
+ .../dar/sdp/engine/SdpServiceKeeper$SdpPolicyDatabase.smali     |  922 ---
+ .../android/server/knox/dar/sdp/engine/SdpServiceKeeper.smali   |  888 ---
+ .../LockSettingsService$$ExternalSyntheticLambda12.smali        |   14 -
+ .../LockSettingsService$$ExternalSyntheticLambda13.smali        |  518 +-
+ .../LockSettingsService$$ExternalSyntheticLambda14.smali        |  532 ++
+ .../LockSettingsService$$ExternalSyntheticLambda20.smali        |   64 -
+ .../LockSettingsService$$ExternalSyntheticLambda21.smali        |   22 +-
+ .../LockSettingsService$$ExternalSyntheticLambda4.smali         |  114 +-
+ .../com/android/server/locksettings/LockSettingsService$2.smali |   93 +-
+ .../locksettings/LockSettingsService$DarLockSettings.smali      |  192 +-
+ .../server/locksettings/LockSettingsService$Injector$1.smali    |  462 +-
+ .../server/locksettings/LockSettingsService$Lifecycle.smali     |  585 +-
+ ...tingsService$SdpLockSettings$$ExternalSyntheticLambda0.smali |   42 -
+ ...tingsService$SdpLockSettings$$ExternalSyntheticLambda5.smali |  266 -
+ ...tingsService$SdpLockSettings$$ExternalSyntheticLambda6.smali |   96 -
+ smali/com/android/server/locksettings/LockSettingsService.smali | 3521 +++++-------
+ smali/com/android/server/locksettings/LockSettingsStorage.smali |   45 +-
+ smali/com/android/server/locksettings/RebootEscrowManager.smali |  114 +-
+ .../android/server/locksettings/SyntheticPasswordCrypto.smali   |  407 --
+ .../SyntheticPasswordManager$AuthenticationSdpToken.smali       |    7 -
+ .../locksettings/SyntheticPasswordManager$PasswordData.smali    |   49 +-
+ ...$SdpSyntheticPasswordManager$$ExternalSyntheticLambda0.smali |   50 -
+ ...$SdpSyntheticPasswordManager$$ExternalSyntheticLambda1.smali |  116 -
+ .../SyntheticPasswordManager$SdpSyntheticPasswordManager.smali  | 1756 +-----
+ .../SyntheticPasswordManager$SyntheticPassword.smali            |  225 -
+ .../locksettings/SyntheticPasswordManager$TokenData.smali       |    2 -
+ .../android/server/locksettings/SyntheticPasswordManager.smali  | 3499 +++++-------
+ .../locksettings/SyntheticPasswordMdfpp$KeyingMaterial.smali    |  128 -
+ .../server/locksettings/SyntheticPasswordMdfpp$Utils.smali      |   26 -
+ .../android/server/locksettings/SyntheticPasswordMdfpp.smali    |  195 -
+ smali_classes2/com/android/server/pm/ComputerEngine.smali       |    8 +-
+ .../server/pm/PackageManagerService$IPackageManagerImpl.smali   |  165 +-
+ .../com/android/server/pm/PackageManagerService.smali           |   73 -
+ .../com/android/server/pm/PersonaManagerService$2.smali         |    6 +-
+ .../com/android/server/pm/PersonaManagerService.smali           |  113 +-
+ .../pm/PersonaServiceHelper$$ExternalSyntheticLambda0.smali     |  147 +-
+ .../pm/PersonaServiceHelper$$ExternalSyntheticLambda1.smali     |   24 -
+ .../pm/PersonaServiceHelper$$ExternalSyntheticLambda2.smali     |  131 +-
+ .../pm/PersonaServiceHelper$$ExternalSyntheticLambda3.smali     |   44 +
+ .../pm/PersonaServiceHelper$$ExternalSyntheticLambda4.smali     |   52 +-
+ smali_classes2/com/android/server/pm/PersonaServiceHelper.smali |    8 +-
+ smali_classes2/com/android/server/pm/RemovePackageHelper.smali  |  246 +-
+ .../pm/UserManagerService$$ExternalSyntheticLambda11.smali      |   36 -
+ .../pm/UserManagerService$$ExternalSyntheticLambda6.smali       |   68 +-
+ .../pm/UserManagerService$$ExternalSyntheticLambda7.smali       |   84 -
+ ...smali => UserManagerService$$ExternalSyntheticLambda8.smali} |   14 +-
+ .../pm/UserManagerService$$ExternalSyntheticLambda9.smali       |  100 +-
+ .../com/android/server/pm/UserManagerService$LifeCycle.smali    |    8 +-
+ smali_classes2/com/android/server/pm/UserManagerService.smali   |  411 +-
+ .../com/android/server/trust/TrustAgentWrapper$3.smali          |    4 +-
+ .../trust/TrustManagerService$$ExternalSyntheticLambda0.smali   |   34 +-
+ .../trust/TrustManagerService$$ExternalSyntheticLambda1.smali   |   75 +-
+ .../trust/TrustManagerService$$ExternalSyntheticLambda2.smali   |   65 +-
+ .../trust/TrustManagerService$$ExternalSyntheticLambda3.smali   |   82 -
+ .../com/android/server/trust/TrustManagerService$3.smali        |   83 +-
+ .../com/android/server/trust/TrustManagerService.smali          |   64 +-
+ ...ctivityTaskManagerServiceExt$$ExternalSyntheticLambda5.smali |   84 +-
+ .../com/android/server/wm/ActivityTaskManagerServiceExt.smali   |   66 +-
+ 122 files changed, 8847 insertions(+), 34646 deletions(-)
 
 diff --git a/smali/com/android/server/StorageManagerService$Callbacks.smali b/smali/com/android/server/StorageManagerService$Callbacks.smali
-index e0a028051..fc1dc7c33 100644
+index e0a02805..fc1dc7c3 100644
 --- a/smali/com/android/server/StorageManagerService$Callbacks.smali
 +++ b/smali/com/android/server/StorageManagerService$Callbacks.smali
 @@ -475,7 +475,7 @@
@@ -495,7 +440,7 @@ index e0a028051..fc1dc7c33 100644
  
      check-cast v0, Landroid/os/RemoteCallbackList;
 diff --git a/smali/com/android/server/am/ProcessList.smali b/smali/com/android/server/am/ProcessList.smali
-index a0e761dc7..a96d769e4 100644
+index a0e761dc..a96d769e 100644
 --- a/smali/com/android/server/am/ProcessList.smali
 +++ b/smali/com/android/server/am/ProcessList.smali
 @@ -15034,7 +15034,7 @@
@@ -939,7 +884,7 @@ index a0e761dc7..a96d769e4 100644
  
      const-string v5, "Failure starting process "
 diff --git a/smali/com/android/server/am/UserController$$ExternalSyntheticLambda2.smali b/smali/com/android/server/am/UserController$$ExternalSyntheticLambda2.smali
-index f4753ccad..e001f693e 100644
+index f4753cca..e001f693 100644
 --- a/smali/com/android/server/am/UserController$$ExternalSyntheticLambda2.smali
 +++ b/smali/com/android/server/am/UserController$$ExternalSyntheticLambda2.smali
 @@ -36,7 +36,7 @@
@@ -1331,7 +1276,7 @@ index f4753ccad..e001f693e 100644
      monitor-exit v3
      :try_end_4
 diff --git a/smali/com/android/server/am/UserController.smali b/smali/com/android/server/am/UserController.smali
-index bbc237a8e..174dffdb7 100644
+index bbc237a8..174dffdb 100644
 --- a/smali/com/android/server/am/UserController.smali
 +++ b/smali/com/android/server/am/UserController.smali
 @@ -2413,7 +2413,7 @@
@@ -2194,7 +2139,7 @@ index bbc237a8e..174dffdb7 100644
      nop
  
 diff --git a/smali/com/android/server/devicepolicy/DevicePolicyManagerService$Injector.smali b/smali/com/android/server/devicepolicy/DevicePolicyManagerService$Injector.smali
-index fd61e369f..0e0d56a1c 100644
+index fd61e369..0e0d56a1 100644
 --- a/smali/com/android/server/devicepolicy/DevicePolicyManagerService$Injector.smali
 +++ b/smali/com/android/server/devicepolicy/DevicePolicyManagerService$Injector.smali
 @@ -167,63 +167,6 @@
@@ -2262,7 +2207,7 @@ index fd61e369f..0e0d56a1c 100644
      .locals 1
  
 diff --git a/smali/com/android/server/devicepolicy/DevicePolicyManagerService.smali b/smali/com/android/server/devicepolicy/DevicePolicyManagerService.smali
-index 1ec5ed828..6a2e36f0e 100644
+index 921e0238..e57145e1 100644
 --- a/smali/com/android/server/devicepolicy/DevicePolicyManagerService.smali
 +++ b/smali/com/android/server/devicepolicy/DevicePolicyManagerService.smali
 @@ -10735,8 +10735,6 @@
@@ -2274,7 +2219,7 @@ index 1ec5ed828..6a2e36f0e 100644
      return-void
  
      :goto_4
-@@ -63482,8 +63480,6 @@
+@@ -63431,8 +63429,6 @@
  
      invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
  
@@ -2284,10 +2229,10 @@ index 1ec5ed828..6a2e36f0e 100644
  
      move-result v0
 diff --git a/smali/com/android/server/enterprise/EDMProxyService.smali b/smali/com/android/server/enterprise/EDMProxyService.smali
-index dcd6e6512..9dd7b6042 100644
+index 369d6a61..4a50fe01 100644
 --- a/smali/com/android/server/enterprise/EDMProxyService.smali
 +++ b/smali/com/android/server/enterprise/EDMProxyService.smali
-@@ -3065,11 +3065,11 @@
+@@ -3102,11 +3102,11 @@
  
      iget-object p1, p0, Lcom/android/server/enterprise/security/PasswordPolicy;->mInjector:Lcom/android/server/enterprise/security/PasswordPolicy$Injector;
  
@@ -2302,7 +2247,7 @@ index dcd6e6512..9dd7b6042 100644
      invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
  
 diff --git a/smali/com/android/server/enterprise/container/KnoxMUMContainerPolicy.smali b/smali/com/android/server/enterprise/container/KnoxMUMContainerPolicy.smali
-index 9d1590706..4b5baa5ce 100644
+index 9d159070..4b5baa5c 100644
 --- a/smali/com/android/server/enterprise/container/KnoxMUMContainerPolicy.smali
 +++ b/smali/com/android/server/enterprise/container/KnoxMUMContainerPolicy.smali
 @@ -67,8 +67,6 @@
@@ -3945,7 +3890,7 @@ index 9d1590706..4b5baa5ce 100644
  .method public final getAppSeparationConfig()Landroid/os/Bundle;
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda1.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda1.smali
 new file mode 100644
-index 000000000..6ab63c9c3
+index 00000000..6ab63c9c
 --- /dev/null
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda1.smali
 @@ -0,0 +1,66 @@
@@ -4019,7 +3964,7 @@ diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$Extern
 similarity index 82%
 rename from smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda12.smali
 rename to smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda11.smali
-index db40114ac..1267c5e51 100644
+index db40114a..1267c5e5 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda12.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda11.smali
 @@ -1,4 +1,4 @@
@@ -4068,7 +4013,7 @@ diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$Extern
 similarity index 90%
 rename from smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda15.smali
 rename to smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda14.smali
-index 54ebb66a7..49786b8dd 100644
+index 54ebb66a..49786b8d 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda15.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda14.smali
 @@ -1,4 +1,4 @@
@@ -4139,7 +4084,7 @@ diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$Extern
 similarity index 79%
 rename from smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda18.smali
 rename to smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda17.smali
-index edf8d5d40..ad6903956 100644
+index edf8d5d4..ad690395 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda18.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda17.smali
 @@ -1,4 +1,4 @@
@@ -4185,7 +4130,7 @@ index edf8d5d40..ad6903956 100644
      iget-object v0, v0, Lcom/android/server/enterprise/security/PasswordPolicy;->mContext:Landroid/content/Context;
  
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda2.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda2.smali
-index 6ef0d49e3..f9d82230f 100644
+index 6ef0d49e..f9d82230 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda2.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda2.smali
 @@ -7,28 +7,24 @@
@@ -4425,7 +4370,7 @@ diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$Extern
 similarity index 82%
 rename from smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda21.smali
 rename to smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda20.smali
-index 43b7fed8c..c5ffac8d4 100644
+index 43b7fed8..c5ffac8d 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda21.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda20.smali
 @@ -1,4 +1,4 @@
@@ -4536,7 +4481,7 @@ diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$Extern
 similarity index 96%
 rename from smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda25.smali
 rename to smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda24.smali
-index 408ef3ff1..505d33ee8 100644
+index 408ef3ff..505d33ee 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda25.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda24.smali
 @@ -1,4 +1,4 @@
@@ -4573,7 +4518,7 @@ diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$Extern
 similarity index 77%
 rename from smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda27.smali
 rename to smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda26.smali
-index e83ab6822..75ad10a93 100644
+index e83ab682..75ad10a9 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda27.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda26.smali
 @@ -1,4 +1,4 @@
@@ -4625,7 +4570,7 @@ index e83ab6822..75ad10a93 100644
      iget-object v0, v0, Lcom/android/server/enterprise/security/PasswordPolicy;->mDevicePolicyManagerInternal:Landroid/app/admin/DevicePolicyManagerInternal;
  
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda3.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda3.smali
-index 09c0f1e9f..c07e1882c 100644
+index 09c0f1e9..c07e1882 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda3.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda3.smali
 @@ -3,27 +3,31 @@
@@ -4882,7 +4827,7 @@ index 09c0f1e9f..c07e1882c 100644
      .end packed-switch
  .end method
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda4.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda4.smali
-index ce63e1fb1..321056db0 100644
+index ce63e1fb..321056db 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda4.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda4.smali
 @@ -9,24 +9,24 @@
@@ -5303,7 +5248,7 @@ diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$Extern
 similarity index 82%
 rename from smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda43.smali
 rename to smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda42.smali
-index 6c131daf6..b81e51bcc 100644
+index 6c131daf..b81e51bc 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda43.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda42.smali
 @@ -1,4 +1,4 @@
@@ -5364,7 +5309,7 @@ diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$Extern
 similarity index 91%
 rename from smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda47.smali
 rename to smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda46.smali
-index 2de1ff9c1..a67be1ab5 100644
+index 2de1ff9c..a67be1ab 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda47.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda46.smali
 @@ -1,4 +1,4 @@
@@ -5374,7 +5319,7 @@ index 2de1ff9c1..a67be1ab5 100644
  .source "SourceFile"
  
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda5.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda5.smali
-index a00db2253..4172a40b4 100644
+index a00db225..4172a40b 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda5.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda5.smali
 @@ -11,22 +11,26 @@
@@ -5795,7 +5740,7 @@ index a00db2253..4172a40b4 100644
  .end method
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda51.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda51.smali
 new file mode 100644
-index 000000000..668b26048
+index 00000000..668b2604
 --- /dev/null
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda51.smali
 @@ -0,0 +1,100 @@
@@ -5900,7 +5845,7 @@ index 000000000..668b26048
 +    .end packed-switch
 +.end method
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda52.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda52.smali
-index 24949ca69..85ae0a3a7 100644
+index 24949ca6..85ae0a3a 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda52.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda52.smali
 @@ -3,98 +3,38 @@
@@ -6017,7 +5962,7 @@ index 24949ca69..85ae0a3a7 100644
  .end method
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda53.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda53.smali
 deleted file mode 100644
-index 92dfcc43a..000000000
+index 92dfcc43..00000000
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda53.smali
 +++ /dev/null
 @@ -1,40 +0,0 @@
@@ -6062,7 +6007,7 @@ index 92dfcc43a..000000000
 -    return-void
 -.end method
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda6.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda6.smali
-index 20ee21f06..dc42fd692 100644
+index 20ee21f0..dc42fd69 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda6.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda6.smali
 @@ -13,24 +13,24 @@
@@ -6328,7 +6273,7 @@ index 20ee21f06..dc42fd692 100644
      .end packed-switch
  .end method
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda7.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda7.smali
-index 889e3a7dc..722d3f436 100644
+index 889e3a7d..722d3f43 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda7.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda7.smali
 @@ -11,36 +11,50 @@
@@ -7070,7 +7015,7 @@ index 889e3a7dc..722d3f436 100644
          :pswitch_1
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda8.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda8.smali
 deleted file mode 100644
-index a898fcbe5..000000000
+index a898fcbe..00000000
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda8.smali
 +++ /dev/null
 @@ -1,639 +0,0 @@
@@ -7717,7 +7662,7 @@ diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$Extern
 similarity index 76%
 rename from smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda10.smali
 rename to smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda9.smali
-index 40f812c78..2b4af3d6a 100644
+index 40f812c7..2b4af3d6 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda10.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticLambda9.smali
 @@ -1,4 +1,4 @@
@@ -7858,7 +7803,7 @@ index 40f812c78..2b4af3d6a 100644
      iget-object v0, v0, Lcom/android/server/enterprise/security/PasswordPolicy;->mService:Landroid/app/admin/IDevicePolicyManager;
  
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticOutline0.smali b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticOutline0.smali
-index 34134795f..1879f0c37 100644
+index 34134795..1879f0c3 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticOutline0.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy$$ExternalSyntheticOutline0.smali
 @@ -19,21 +19,3 @@
@@ -7884,7 +7829,7 @@ index 34134795f..1879f0c37 100644
 -    return-void
 -.end method
 diff --git a/smali/com/android/server/enterprise/security/PasswordPolicy.smali b/smali/com/android/server/enterprise/security/PasswordPolicy.smali
-index b18efff36..debddedfc 100644
+index b18efff3..debddedf 100644
 --- a/smali/com/android/server/enterprise/security/PasswordPolicy.smali
 +++ b/smali/com/android/server/enterprise/security/PasswordPolicy.smali
 @@ -834,11 +834,11 @@
@@ -8807,7 +8752,7 @@ index b18efff36..debddedfc 100644
      invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
  
 diff --git a/smali/com/android/server/knox/ContainerDependencyWrapper.smali b/smali/com/android/server/knox/ContainerDependencyWrapper.smali
-index b24e0ed4d..d7063829f 100644
+index b24e0ed4..d7063829 100644
 --- a/smali/com/android/server/knox/ContainerDependencyWrapper.smali
 +++ b/smali/com/android/server/knox/ContainerDependencyWrapper.smali
 @@ -13,10 +13,6 @@
@@ -8822,7 +8767,7 @@ index b24e0ed4d..d7063829f 100644
  .method public static addAppPackageNameToAllowList(ILandroid/content/Context;Ljava/util/List;)V
      .locals 4
 diff --git a/smali/com/android/server/knox/dar/DarManagerService$$ExternalSyntheticLambda0.smali b/smali/com/android/server/knox/dar/DarManagerService$$ExternalSyntheticLambda0.smali
-index 0a291ca76..6f077e937 100644
+index 0a291ca7..6f077e93 100644
 --- a/smali/com/android/server/knox/dar/DarManagerService$$ExternalSyntheticLambda0.smali
 +++ b/smali/com/android/server/knox/dar/DarManagerService$$ExternalSyntheticLambda0.smali
 @@ -248,9 +248,9 @@
@@ -8856,7 +8801,7 @@ index 0a291ca76..6f077e937 100644
      invoke-direct {v4}, Ljava/lang/Object;-><init>()V
  
 diff --git a/smali/com/android/server/knox/dar/DarManagerService.smali b/smali/com/android/server/knox/dar/DarManagerService.smali
-index 679afadd9..c53fd8bb7 100644
+index 679afadd..c53fd8bb 100644
 --- a/smali/com/android/server/knox/dar/DarManagerService.smali
 +++ b/smali/com/android/server/knox/dar/DarManagerService.smali
 @@ -26,8 +26,6 @@
@@ -18366,7 +18311,7 @@ index 679afadd9..c53fd8bb7 100644
  
      return p0
 diff --git a/smali/com/android/server/knox/dar/DarUtil.smali b/smali/com/android/server/knox/dar/DarUtil.smali
-index 3308a909d..05d69054b 100644
+index 3308a909..05d69054 100644
 --- a/smali/com/android/server/knox/dar/DarUtil.smali
 +++ b/smali/com/android/server/knox/dar/DarUtil.smali
 @@ -3,10 +3,6 @@
@@ -18709,7 +18654,7 @@ index 3308a909d..05d69054b 100644
 +    return v2
  .end method
 diff --git a/smali/com/android/server/knox/dar/KeyProtector.smali b/smali/com/android/server/knox/dar/KeyProtector.smali
-index f608be774..ce98aaf10 100644
+index f608be77..ce98aaf1 100644
 --- a/smali/com/android/server/knox/dar/KeyProtector.smali
 +++ b/smali/com/android/server/knox/dar/KeyProtector.smali
 @@ -157,8 +157,8 @@
@@ -19020,7 +18965,7 @@ index f608be774..ce98aaf10 100644
      :goto_7
      return v2
 diff --git a/smali/com/android/server/knox/dar/SecureUtil.smali b/smali/com/android/server/knox/dar/SecureUtil.smali
-index d01e3b6b7..28593dfb2 100644
+index d01e3b6b..28593dfb 100644
 --- a/smali/com/android/server/knox/dar/SecureUtil.smali
 +++ b/smali/com/android/server/knox/dar/SecureUtil.smali
 @@ -37,62 +37,6 @@
@@ -19135,7 +19080,7 @@ index d01e3b6b7..28593dfb2 100644
      .locals 1
  
 diff --git a/smali/com/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy.smali b/smali/com/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy.smali
-index d9ccf929b..b7393b4c7 100644
+index d9ccf929..b7393b4c 100644
 --- a/smali/com/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy.smali
 +++ b/smali/com/android/server/knox/dar/ddar/nativedaemon/DualDARDaemonProxy.smali
 @@ -2889,9 +2889,7 @@
@@ -19151,7 +19096,7 @@ index d9ccf929b..b7393b4c7 100644
  
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpDatabaseCache$1.smali b/smali/com/android/server/knox/dar/sdp/SdpDatabaseCache$1.smali
 deleted file mode 100644
-index 190262065..000000000
+index 19026206..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpDatabaseCache$1.smali
 +++ /dev/null
 @@ -1,63 +0,0 @@
@@ -19220,7 +19165,7 @@ index 190262065..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpDatabaseCache$DatabaseHelper.smali b/smali/com/android/server/knox/dar/sdp/SdpDatabaseCache$DatabaseHelper.smali
 deleted file mode 100644
-index ebf54cc1a..000000000
+index ebf54cc1..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpDatabaseCache$DatabaseHelper.smali
 +++ /dev/null
 @@ -1,49 +0,0 @@
@@ -19275,7 +19220,7 @@ index ebf54cc1a..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpDatabaseCache.smali b/smali/com/android/server/knox/dar/sdp/SdpDatabaseCache.smali
 deleted file mode 100644
-index 634f01819..000000000
+index 634f0181..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpDatabaseCache.smali
 +++ /dev/null
 @@ -1,556 +0,0 @@
@@ -19837,7 +19782,7 @@ index 634f01819..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda0.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda0.smali
 deleted file mode 100644
-index 7857ced29..000000000
+index 7857ced2..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda0.smali
 +++ /dev/null
 @@ -1,90 +0,0 @@
@@ -19933,7 +19878,7 @@ index 7857ced29..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda1.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda1.smali
 deleted file mode 100644
-index 7703eae28..000000000
+index 7703eae2..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda1.smali
 +++ /dev/null
 @@ -1,154 +0,0 @@
@@ -20093,7 +20038,7 @@ index 7703eae28..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda2.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda2.smali
 deleted file mode 100644
-index 7c332fa53..000000000
+index 7c332fa5..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda2.smali
 +++ /dev/null
 @@ -1,74 +0,0 @@
@@ -20173,7 +20118,7 @@ index 7c332fa53..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda3.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda3.smali
 deleted file mode 100644
-index 3720fdab7..000000000
+index 3720fdab..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda3.smali
 +++ /dev/null
 @@ -1,57 +0,0 @@
@@ -20236,7 +20181,7 @@ index 3720fdab7..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda4.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda4.smali
 deleted file mode 100644
-index 1d4649d69..000000000
+index 1d4649d6..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$$ExternalSyntheticLambda4.smali
 +++ /dev/null
 @@ -1,64 +0,0 @@
@@ -20306,7 +20251,7 @@ index 1d4649d69..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$1.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$1.smali
 deleted file mode 100644
-index 9a39957a6..000000000
+index 9a39957a..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$1.smali
 +++ /dev/null
 @@ -1,287 +0,0 @@
@@ -20599,7 +20544,7 @@ index 9a39957a6..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$3.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$3.smali
 deleted file mode 100644
-index a670792fe..000000000
+index a670792f..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$3.smali
 +++ /dev/null
 @@ -1,326 +0,0 @@
@@ -20931,7 +20876,7 @@ index a670792fe..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$ListenerRoll.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$ListenerRoll.smali
 deleted file mode 100644
-index 802eb7a9b..000000000
+index 802eb7a9..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$ListenerRoll.smali
 +++ /dev/null
 @@ -1,23 +0,0 @@
@@ -20960,7 +20905,7 @@ index 802eb7a9b..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpEngineDatabase.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpEngineDatabase.smali
 deleted file mode 100644
-index 4bc117bb8..000000000
+index 4bc117bb..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpEngineDatabase.smali
 +++ /dev/null
 @@ -1,1300 +0,0 @@
@@ -22266,7 +22211,7 @@ index 4bc117bb8..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpHandler.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpHandler.smali
 deleted file mode 100644
-index fbb4143d7..000000000
+index fbb4143d..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpHandler.smali
 +++ /dev/null
 @@ -1,916 +0,0 @@
@@ -23188,7 +23133,7 @@ index fbb4143d7..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpLocalService.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpLocalService.smali
 deleted file mode 100644
-index 6311a6af4..000000000
+index 6311a6af..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpLocalService.smali
 +++ /dev/null
 @@ -1,78 +0,0 @@
@@ -23272,7 +23217,7 @@ index 6311a6af4..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerImplBinderListener.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerImplBinderListener.smali
 deleted file mode 100644
-index 19ceca917..000000000
+index 19ceca91..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerImplBinderListener.smali
 +++ /dev/null
 @@ -1,111 +0,0 @@
@@ -23389,7 +23334,7 @@ index 19ceca917..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerProxy$$ExternalSyntheticLambda0.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerProxy$$ExternalSyntheticLambda0.smali
 deleted file mode 100644
-index 95976b7a7..000000000
+index 95976b7a..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerProxy$$ExternalSyntheticLambda0.smali
 +++ /dev/null
 @@ -1,42 +0,0 @@
@@ -23437,7 +23382,7 @@ index 95976b7a7..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerProxy.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerProxy.smali
 deleted file mode 100644
-index 1bef76e54..000000000
+index 1bef76e5..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$SdpManagerProxy.smali
 +++ /dev/null
 @@ -1,148 +0,0 @@
@@ -23591,7 +23536,7 @@ index 1bef76e54..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$StateListener$$ExternalSyntheticLambda0.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$StateListener$$ExternalSyntheticLambda0.smali
 deleted file mode 100644
-index 19db79a95..000000000
+index 19db79a9..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$StateListener$$ExternalSyntheticLambda0.smali
 +++ /dev/null
 @@ -1,114 +0,0 @@
@@ -23711,7 +23656,7 @@ index 19db79a95..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$StateListener.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$StateListener.smali
 deleted file mode 100644
-index 131087607..000000000
+index 13108760..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$StateListener.smali
 +++ /dev/null
 @@ -1,200 +0,0 @@
@@ -23917,7 +23862,7 @@ index 131087607..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda0.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda0.smali
 deleted file mode 100644
-index 05ff1ea5f..000000000
+index 05ff1ea5..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda0.smali
 +++ /dev/null
 @@ -1,66 +0,0 @@
@@ -23989,7 +23934,7 @@ index 05ff1ea5f..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda1.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda1.smali
 deleted file mode 100644
-index 766c1e4f4..000000000
+index 766c1e4f..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda1.smali
 +++ /dev/null
 @@ -1,54 +0,0 @@
@@ -24049,7 +23994,7 @@ index 766c1e4f4..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda2.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda2.smali
 deleted file mode 100644
-index bad86c03c..000000000
+index bad86c03..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient$$ExternalSyntheticLambda2.smali
 +++ /dev/null
 @@ -1,66 +0,0 @@
@@ -24121,7 +24066,7 @@ index bad86c03c..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient.smali
 deleted file mode 100644
-index 7efbabf0a..000000000
+index 7efbabf0..00000000
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl$VirtualLockClient.smali
 +++ /dev/null
 @@ -1,326 +0,0 @@
@@ -24452,7 +24397,7 @@ index 7efbabf0a..000000000
 -    throw p0
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl.smali
-index d82b2b8ad..98d69c3a3 100644
+index d82b2b8a..98d69c3a 100644
 --- a/smali/com/android/server/knox/dar/sdp/SdpManagerImpl.smali
 +++ b/smali/com/android/server/knox/dar/sdp/SdpManagerImpl.smali
 @@ -6,6241 +6,284 @@
@@ -30869,7 +30814,7 @@ index d82b2b8ad..98d69c3a3 100644
  .end method
 diff --git a/smali/com/android/server/knox/dar/sdp/SdpManagerInternal.smali b/smali/com/android/server/knox/dar/sdp/SdpManagerInternal.smali
 new file mode 100644
-index 000000000..f49f34625
+index 00000000..f49f3462
 --- /dev/null
 +++ b/smali/com/android/server/knox/dar/sdp/SdpManagerInternal.smali
 @@ -0,0 +1,3 @@
@@ -30878,7 +30823,7 @@ index 000000000..f49f34625
 +.source "SourceFile"
 diff --git a/smali/com/android/server/knox/dar/sdp/engine/SdpPolicy.smali b/smali/com/android/server/knox/dar/sdp/engine/SdpPolicy.smali
 deleted file mode 100644
-index cd1cf8186..000000000
+index cd1cf818..00000000
 --- a/smali/com/android/server/knox/dar/sdp/engine/SdpPolicy.smali
 +++ /dev/null
 @@ -1,325 +0,0 @@
@@ -31209,7 +31154,7 @@ index cd1cf8186..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper$SdpPolicyDatabase$PolicyXmlHandler.smali b/smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper$SdpPolicyDatabase$PolicyXmlHandler.smali
 deleted file mode 100644
-index 305105d91..000000000
+index 305105d9..00000000
 --- a/smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper$SdpPolicyDatabase$PolicyXmlHandler.smali
 +++ /dev/null
 @@ -1,285 +0,0 @@
@@ -31500,7 +31445,7 @@ index 305105d91..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper$SdpPolicyDatabase.smali b/smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper$SdpPolicyDatabase.smali
 deleted file mode 100644
-index ae2a0e905..000000000
+index ae2a0e90..00000000
 --- a/smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper$SdpPolicyDatabase.smali
 +++ /dev/null
 @@ -1,922 +0,0 @@
@@ -32428,7 +32373,7 @@ index ae2a0e905..000000000
 -.end method
 diff --git a/smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper.smali b/smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper.smali
 deleted file mode 100644
-index 81a1c6583..000000000
+index 81a1c658..00000000
 --- a/smali/com/android/server/knox/dar/sdp/engine/SdpServiceKeeper.smali
 +++ /dev/null
 @@ -1,888 +0,0 @@
@@ -33321,7 +33266,7 @@ index 81a1c6583..000000000
 -    throw p0
 -.end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda12.smali b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda12.smali
-index 25ac00f50..6d749b36a 100644
+index 25ac00f5..6d749b36 100644
 --- a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda12.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda12.smali
 @@ -304,17 +304,6 @@
@@ -33355,7 +33300,7 @@ index 25ac00f50..6d749b36a 100644
      .end packed-switch
  .end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda13.smali b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda13.smali
-index eccf3f897..ec7c7024c 100644
+index eccf3f89..ec7c7024 100644
 --- a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda13.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda13.smali
 @@ -7,20 +7,28 @@
@@ -33912,7 +33857,7 @@ index eccf3f897..ec7c7024c 100644
  .end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda14.smali b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda14.smali
 new file mode 100644
-index 000000000..b6b40dd70
+index 00000000..b6b40dd7
 --- /dev/null
 +++ b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda14.smali
 @@ -0,0 +1,532 @@
@@ -34450,7 +34395,7 @@ index 000000000..b6b40dd70
 +.end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda20.smali b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda20.smali
 deleted file mode 100644
-index c949a46b9..000000000
+index c949a46b..00000000
 --- a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda20.smali
 +++ /dev/null
 @@ -1,64 +0,0 @@
@@ -34519,7 +34464,7 @@ index c949a46b9..000000000
 -    return-void
 -.end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda21.smali b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda21.smali
-index 98be0d51d..f8ca6d2db 100644
+index 98be0d51..f8ca6d2d 100644
 --- a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda21.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda21.smali
 @@ -28,11 +28,20 @@
@@ -34567,7 +34512,7 @@ index 98be0d51d..f8ca6d2db 100644
      .end packed-switch
  .end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda4.smali b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda4.smali
-index a4e3a143d..0660151b4 100644
+index a4e3a143..0660151b 100644
 --- a/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda4.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsService$$ExternalSyntheticLambda4.smali
 @@ -9,7 +9,7 @@
@@ -34758,7 +34703,7 @@ index a4e3a143d..0660151b4 100644
      .end packed-switch
  .end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$2.smali b/smali/com/android/server/locksettings/LockSettingsService$2.smali
-index 4d3d9ced8..9968225cf 100644
+index 4d3d9ced..9968225c 100644
 --- a/smali/com/android/server/locksettings/LockSettingsService$2.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsService$2.smali
 @@ -135,103 +135,30 @@
@@ -34904,7 +34849,7 @@ index 4d3d9ced8..9968225cf 100644
  
      :catchall_0
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$DarLockSettings.smali b/smali/com/android/server/locksettings/LockSettingsService$DarLockSettings.smali
-index 541275cc1..72404f1cf 100644
+index 541275cc..72404f1c 100644
 --- a/smali/com/android/server/locksettings/LockSettingsService$DarLockSettings.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsService$DarLockSettings.smali
 @@ -54,9 +54,11 @@
@@ -35306,7 +35251,7 @@ index 541275cc1..72404f1cf 100644
  .end method
  
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$Injector$1.smali b/smali/com/android/server/locksettings/LockSettingsService$Injector$1.smali
-index fdf534c4c..68b39d716 100644
+index fdf534c4..68b39d71 100644
 --- a/smali/com/android/server/locksettings/LockSettingsService$Injector$1.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsService$Injector$1.smali
 @@ -11,84 +11,6 @@
@@ -35992,7 +35937,7 @@ index fdf534c4c..68b39d716 100644
 +    return p0
  .end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$Lifecycle.smali b/smali/com/android/server/locksettings/LockSettingsService$Lifecycle.smali
-index 631ba5201..a9eb64e3a 100644
+index 631ba520..a9eb64e3 100644
 --- a/smali/com/android/server/locksettings/LockSettingsService$Lifecycle.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsService$Lifecycle.smali
 @@ -19,21 +19,19 @@
@@ -36684,7 +36629,7 @@ index 631ba5201..a9eb64e3a 100644
      return-void
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda0.smali b/smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda0.smali
 deleted file mode 100644
-index cc9cc901d..000000000
+index cc9cc901..00000000
 --- a/smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda0.smali
 +++ /dev/null
 @@ -1,42 +0,0 @@
@@ -36732,7 +36677,7 @@ index cc9cc901d..000000000
 -.end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda5.smali b/smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda5.smali
 deleted file mode 100644
-index 741928c4a..000000000
+index 741928c4..00000000
 --- a/smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda5.smali
 +++ /dev/null
 @@ -1,266 +0,0 @@
@@ -37004,7 +36949,7 @@ index 741928c4a..000000000
 -.end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda6.smali b/smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda6.smali
 deleted file mode 100644
-index 308cde4dc..000000000
+index 308cde4d..00000000
 --- a/smali/com/android/server/locksettings/LockSettingsService$SdpLockSettings$$ExternalSyntheticLambda6.smali
 +++ /dev/null
 @@ -1,96 +0,0 @@
@@ -37105,7 +37050,7 @@ index 308cde4dc..000000000
 -    .end packed-switch
 -.end method
 diff --git a/smali/com/android/server/locksettings/LockSettingsService.smali b/smali/com/android/server/locksettings/LockSettingsService.smali
-index 0379754c3..92d10eb6f 100644
+index c298445b..708015ff 100644
 --- a/smali/com/android/server/locksettings/LockSettingsService.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsService.smali
 @@ -38,7 +38,7 @@
@@ -42629,7 +42574,7 @@ index 0379754c3..92d10eb6f 100644
      monitor-enter p0
  
      :try_start_0
-@@ -20893,7 +20729,7 @@
+@@ -20909,7 +20745,7 @@
  
      if-eqz v2, :cond_0
  
@@ -42638,7 +42583,7 @@ index 0379754c3..92d10eb6f 100644
  
      :cond_0
      invoke-virtual {p0, p1}, Lcom/android/server/locksettings/LockSettingsService;->isCeStorageUnlocked(I)Z
-@@ -20933,34 +20769,14 @@
+@@ -20949,34 +20785,14 @@
      const-string/jumbo v2, "unsecured"
  
      :goto_0
@@ -42674,7 +42619,7 @@ index 0379754c3..92d10eb6f 100644
      :try_start_0
      iget-object v4, p0, Lcom/android/server/locksettings/LockSettingsService;->mDualDarLockSettings:Lcom/android/server/locksettings/LockSettingsService$Injector$1;
  
-@@ -20970,30 +20786,30 @@
+@@ -20986,30 +20802,30 @@
  
      const/4 v5, 0x0
  
@@ -42712,7 +42657,7 @@ index 0379754c3..92d10eb6f 100644
  
      iget-object v4, p0, Lcom/android/server/locksettings/LockSettingsService;->mDualDarLockSettings:Lcom/android/server/locksettings/LockSettingsService$Injector$1;
  
-@@ -21029,24 +20845,24 @@
+@@ -21045,24 +20861,24 @@
  
      invoke-interface {p0, p1, v4}, Landroid/os/storage/IStorageManager;->unlockCeStorage(I[B)V
  
@@ -42742,7 +42687,7 @@ index 0379754c3..92d10eb6f 100644
      const-string p0, "!@Unlocked CE storage for %s user %d"
  
      invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-@@ -21082,7 +20898,7 @@
+@@ -21098,7 +20914,7 @@
  
      return-void
  
@@ -42751,7 +42696,7 @@ index 0379754c3..92d10eb6f 100644
      :try_start_1
      const-string v1, "Failed to unlock CE storage for %s user %d"
  
-@@ -21112,10 +20928,10 @@
+@@ -21128,10 +20944,10 @@
  
      invoke-static {p2}, Lcom/android/internal/widget/LockPatternUtils;->zeroize([B)V
  
@@ -42764,7 +42709,7 @@ index 0379754c3..92d10eb6f 100644
      invoke-static {p2}, Lcom/android/internal/widget/LockPatternUtils;->zeroize([B)V
  
      throw p0
-@@ -21135,7 +20951,15 @@
+@@ -21151,7 +20967,15 @@
      :cond_0
      iget-object p0, p0, Lcom/android/server/locksettings/LockSettingsService;->mKeyStoreAuthorization:Landroid/security/KeyStoreAuthorization;
  
@@ -42781,7 +42726,7 @@ index 0379754c3..92d10eb6f 100644
  
      move-result-object p2
  
-@@ -22039,268 +21863,9 @@
+@@ -22055,268 +21879,9 @@
      return-wide v5
  .end method
  
@@ -43051,7 +42996,7 @@ index 0379754c3..92d10eb6f 100644
      return-void
  .end method
  
-@@ -22416,9 +21981,9 @@
+@@ -22432,9 +21997,9 @@
  
      new-instance p1, Ljava/lang/Thread;
  
@@ -43063,7 +43008,7 @@ index 0379754c3..92d10eb6f 100644
  
      const-string p0, "KMX_UPDATE_VERIFIER_SERVICE_CONNECTION"
  
-@@ -23178,7 +22743,11 @@
+@@ -23194,7 +22759,11 @@
  
      iget-object p0, p1, Lcom/android/server/locksettings/SyntheticPasswordManager$AuthenticationResult;->syntheticPassword:Lcom/android/server/locksettings/SyntheticPasswordManager$SyntheticPassword;
  
@@ -43077,7 +43022,7 @@ index 0379754c3..92d10eb6f 100644
      move-result-object p0
  
 diff --git a/smali/com/android/server/locksettings/LockSettingsStorage.smali b/smali/com/android/server/locksettings/LockSettingsStorage.smali
-index 1542a569b..034a775e1 100644
+index 1542a569..034a775e 100644
 --- a/smali/com/android/server/locksettings/LockSettingsStorage.smali
 +++ b/smali/com/android/server/locksettings/LockSettingsStorage.smali
 @@ -861,31 +861,6 @@
@@ -43147,7 +43092,7 @@ index 1542a569b..034a775e1 100644
      move-result-object p2
  
 diff --git a/smali/com/android/server/locksettings/RebootEscrowManager.smali b/smali/com/android/server/locksettings/RebootEscrowManager.smali
-index b32043c40..347b0bbc9 100644
+index b32043c4..347b0bbc 100644
 --- a/smali/com/android/server/locksettings/RebootEscrowManager.smali
 +++ b/smali/com/android/server/locksettings/RebootEscrowManager.smali
 @@ -695,7 +695,7 @@
@@ -43405,7 +43350,7 @@ index b32043c40..347b0bbc9 100644
      monitor-exit v2
      :try_end_2
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordCrypto.smali b/smali/com/android/server/locksettings/SyntheticPasswordCrypto.smali
-index 11e7bf81c..8d60919ed 100644
+index 11e7bf81..8d60919e 100644
 --- a/smali/com/android/server/locksettings/SyntheticPasswordCrypto.smali
 +++ b/smali/com/android/server/locksettings/SyntheticPasswordCrypto.smali
 @@ -22,70 +22,6 @@
@@ -43831,7 +43776,7 @@ index 11e7bf81c..8d60919ed 100644
  
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordManager$AuthenticationSdpToken.smali b/smali/com/android/server/locksettings/SyntheticPasswordManager$AuthenticationSdpToken.smali
 deleted file mode 100644
-index 381e1cb95..000000000
+index 381e1cb9..00000000
 --- a/smali/com/android/server/locksettings/SyntheticPasswordManager$AuthenticationSdpToken.smali
 +++ /dev/null
 @@ -1,7 +0,0 @@
@@ -43843,7 +43788,7 @@ index 381e1cb95..000000000
 -# instance fields
 -.field public secureMode:I
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordManager$PasswordData.smali b/smali/com/android/server/locksettings/SyntheticPasswordManager$PasswordData.smali
-index 712f601b0..4c47ca9ae 100644
+index 712f601b..4c47ca9a 100644
 --- a/smali/com/android/server/locksettings/SyntheticPasswordManager$PasswordData.smali
 +++ b/smali/com/android/server/locksettings/SyntheticPasswordManager$PasswordData.smali
 @@ -23,7 +23,7 @@
@@ -43932,7 +43877,7 @@ index 712f601b0..4c47ca9ae 100644
  
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager$$ExternalSyntheticLambda0.smali b/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager$$ExternalSyntheticLambda0.smali
 deleted file mode 100644
-index 9d8fa1cf8..000000000
+index 9d8fa1cf..00000000
 --- a/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager$$ExternalSyntheticLambda0.smali
 +++ /dev/null
 @@ -1,50 +0,0 @@
@@ -43988,7 +43933,7 @@ index 9d8fa1cf8..000000000
 -.end method
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager$$ExternalSyntheticLambda1.smali b/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager$$ExternalSyntheticLambda1.smali
 deleted file mode 100644
-index 5f3ee6522..000000000
+index 5f3ee652..00000000
 --- a/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager$$ExternalSyntheticLambda1.smali
 +++ /dev/null
 @@ -1,116 +0,0 @@
@@ -44109,7 +44054,7 @@ index 5f3ee6522..000000000
 -    .end packed-switch
 -.end method
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager.smali b/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager.smali
-index bee1ad001..9d69810cc 100644
+index bee1ad00..9d69810c 100644
 --- a/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager.smali
 +++ b/smali/com/android/server/locksettings/SyntheticPasswordManager$SdpSyntheticPasswordManager.smali
 @@ -4,1762 +4,194 @@
@@ -45970,7 +45915,7 @@ index bee1ad001..9d69810cc 100644
 +    throw p1
  .end method
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordManager$SyntheticPassword.smali b/smali/com/android/server/locksettings/SyntheticPasswordManager$SyntheticPassword.smali
-index 435e27e2d..97146b2e7 100644
+index 435e27e2..97146b2e 100644
 --- a/smali/com/android/server/locksettings/SyntheticPasswordManager$SyntheticPassword.smali
 +++ b/smali/com/android/server/locksettings/SyntheticPasswordManager$SyntheticPassword.smali
 @@ -8,8 +8,6 @@
@@ -46230,7 +46175,7 @@ index 435e27e2d..97146b2e7 100644
 -    return-void
 -.end method
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordManager$TokenData.smali b/smali/com/android/server/locksettings/SyntheticPasswordManager$TokenData.smali
-index c2859b29a..7d3a14281 100644
+index c2859b29..7d3a1428 100644
 --- a/smali/com/android/server/locksettings/SyntheticPasswordManager$TokenData.smali
 +++ b/smali/com/android/server/locksettings/SyntheticPasswordManager$TokenData.smali
 @@ -6,8 +6,6 @@
@@ -46243,7 +46188,7 @@ index c2859b29a..7d3a14281 100644
  
  .field public mType:I
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordManager.smali b/smali/com/android/server/locksettings/SyntheticPasswordManager.smali
-index f4c9d31c9..bac355cf9 100644
+index f4c9d31c..bac355cf 100644
 --- a/smali/com/android/server/locksettings/SyntheticPasswordManager.smali
 +++ b/smali/com/android/server/locksettings/SyntheticPasswordManager.smali
 @@ -48,16 +48,10 @@
@@ -51758,7 +51703,7 @@ index f4c9d31c9..bac355cf9 100644
  .end method
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordMdfpp$KeyingMaterial.smali b/smali/com/android/server/locksettings/SyntheticPasswordMdfpp$KeyingMaterial.smali
 deleted file mode 100644
-index f75744c29..000000000
+index f75744c2..00000000
 --- a/smali/com/android/server/locksettings/SyntheticPasswordMdfpp$KeyingMaterial.smali
 +++ /dev/null
 @@ -1,128 +0,0 @@
@@ -51892,7 +51837,7 @@ index f75744c29..000000000
 -.end method
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordMdfpp$Utils.smali b/smali/com/android/server/locksettings/SyntheticPasswordMdfpp$Utils.smali
 deleted file mode 100644
-index 40b325e67..000000000
+index 40b325e6..00000000
 --- a/smali/com/android/server/locksettings/SyntheticPasswordMdfpp$Utils.smali
 +++ /dev/null
 @@ -1,26 +0,0 @@
@@ -51923,7 +51868,7 @@ index 40b325e67..000000000
 -    return v1
 -.end method
 diff --git a/smali/com/android/server/locksettings/SyntheticPasswordMdfpp.smali b/smali/com/android/server/locksettings/SyntheticPasswordMdfpp.smali
-index 44822ca68..3f97e47c1 100644
+index 44822ca6..3f97e47c 100644
 --- a/smali/com/android/server/locksettings/SyntheticPasswordMdfpp.smali
 +++ b/smali/com/android/server/locksettings/SyntheticPasswordMdfpp.smali
 @@ -4,8 +4,6 @@
@@ -52143,7 +52088,7 @@ index 44822ca68..3f97e47c1 100644
 -    throw p0
 -.end method
 diff --git a/smali_classes2/com/android/server/pm/ComputerEngine.smali b/smali_classes2/com/android/server/pm/ComputerEngine.smali
-index ede79b616..f4632badd 100644
+index ede79b61..f4632bad 100644
 --- a/smali_classes2/com/android/server/pm/ComputerEngine.smali
 +++ b/smali_classes2/com/android/server/pm/ComputerEngine.smali
 @@ -17265,21 +17265,21 @@
@@ -52173,7 +52118,7 @@ index ede79b616..f4632badd 100644
      invoke-virtual {p4, v1}, Ljava/util/Optional;->orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;
  
 diff --git a/smali_classes2/com/android/server/pm/PackageManagerService$IPackageManagerImpl.smali b/smali_classes2/com/android/server/pm/PackageManagerService$IPackageManagerImpl.smali
-index 5f255a2ea..c3b7737c6 100644
+index 5f255a2e..c3b7737c 100644
 --- a/smali_classes2/com/android/server/pm/PackageManagerService$IPackageManagerImpl.smali
 +++ b/smali_classes2/com/android/server/pm/PackageManagerService$IPackageManagerImpl.smali
 @@ -1882,95 +1882,11 @@
@@ -52367,10 +52312,10 @@ index 5f255a2ea..c3b7737c6 100644
  
  .method public final removePermission(Ljava/lang/String;)V
 diff --git a/smali_classes2/com/android/server/pm/PackageManagerService.smali b/smali_classes2/com/android/server/pm/PackageManagerService.smali
-index 7ed1b04e7..247c91a98 100644
+index 07884ca8..ace6f33e 100644
 --- a/smali_classes2/com/android/server/pm/PackageManagerService.smali
 +++ b/smali_classes2/com/android/server/pm/PackageManagerService.smali
-@@ -17047,79 +17047,6 @@
+@@ -17171,79 +17171,6 @@
      return-void
  .end method
  
@@ -52451,7 +52396,7 @@ index 7ed1b04e7..247c91a98 100644
      .locals 13
  
 diff --git a/smali_classes2/com/android/server/pm/PersonaManagerService$2.smali b/smali_classes2/com/android/server/pm/PersonaManagerService$2.smali
-index 73bf47a0b..7d7cdedff 100644
+index 73bf47a0..7d7cdedf 100644
 --- a/smali_classes2/com/android/server/pm/PersonaManagerService$2.smali
 +++ b/smali_classes2/com/android/server/pm/PersonaManagerService$2.smali
 @@ -2554,14 +2554,14 @@
@@ -52473,7 +52418,7 @@ index 73bf47a0b..7d7cdedff 100644
      .packed-switch 0x0
          :pswitch_4
 diff --git a/smali_classes2/com/android/server/pm/PersonaManagerService.smali b/smali_classes2/com/android/server/pm/PersonaManagerService.smali
-index cb05e9bf8..c6cd8e209 100644
+index cb05e9bf..c6cd8e20 100644
 --- a/smali_classes2/com/android/server/pm/PersonaManagerService.smali
 +++ b/smali_classes2/com/android/server/pm/PersonaManagerService.smali
 @@ -5097,43 +5097,41 @@
@@ -52657,7 +52602,7 @@ index cb05e9bf8..c6cd8e209 100644
  .end method
  
 diff --git a/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda0.smali b/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda0.smali
-index 83fc2a93f..baad3c5ab 100644
+index 83fc2a93..baad3c5a 100644
 --- a/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda0.smali
 +++ b/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda0.smali
 @@ -6,39 +6,164 @@
@@ -52838,7 +52783,7 @@ index 83fc2a93f..baad3c5ab 100644
  .end method
 diff --git a/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda1.smali b/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda1.smali
 deleted file mode 100644
-index fb4cdc53b..000000000
+index fb4cdc53..00000000
 --- a/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda1.smali
 +++ /dev/null
 @@ -1,24 +0,0 @@
@@ -52867,7 +52812,7 @@ index fb4cdc53b..000000000
 -    return-object p0
 -.end method
 diff --git a/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda2.smali b/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda2.smali
-index e65da2cba..be8f6e173 100644
+index e65da2cb..be8f6e17 100644
 --- a/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda2.smali
 +++ b/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda2.smali
 @@ -3,7 +3,7 @@
@@ -53036,7 +52981,7 @@ index e65da2cba..be8f6e173 100644
  .end method
 diff --git a/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda3.smali b/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda3.smali
 new file mode 100644
-index 000000000..ab47c5e19
+index 00000000..ab47c5e1
 --- /dev/null
 +++ b/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda3.smali
 @@ -0,0 +1,44 @@
@@ -53085,7 +53030,7 @@ index 000000000..ab47c5e19
 +    return-object p0
 +.end method
 diff --git a/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda4.smali b/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda4.smali
-index 979be6c47..ca737f39c 100644
+index 979be6c4..ca737f39 100644
 --- a/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda4.smali
 +++ b/smali_classes2/com/android/server/pm/PersonaServiceHelper$$ExternalSyntheticLambda4.smali
 @@ -6,57 +6,19 @@
@@ -53154,7 +53099,7 @@ index 979be6c47..ca737f39c 100644
 +    return-object p0
  .end method
 diff --git a/smali_classes2/com/android/server/pm/PersonaServiceHelper.smali b/smali_classes2/com/android/server/pm/PersonaServiceHelper.smali
-index 11a54387f..23bc06cbb 100644
+index 11a54387..23bc06cb 100644
 --- a/smali_classes2/com/android/server/pm/PersonaServiceHelper.smali
 +++ b/smali_classes2/com/android/server/pm/PersonaServiceHelper.smali
 @@ -925,21 +925,21 @@
@@ -53184,7 +53129,7 @@ index 11a54387f..23bc06cbb 100644
      invoke-virtual {v0, v1}, Ljava/util/Optional;->orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;
  
 diff --git a/smali_classes2/com/android/server/pm/RemovePackageHelper.smali b/smali_classes2/com/android/server/pm/RemovePackageHelper.smali
-index 32acb46cc..b05f26a9a 100644
+index 32acb46c..b05f26a9 100644
 --- a/smali_classes2/com/android/server/pm/RemovePackageHelper.smali
 +++ b/smali_classes2/com/android/server/pm/RemovePackageHelper.smali
 @@ -1342,99 +1342,7 @@
@@ -53713,7 +53658,7 @@ index 32acb46cc..b05f26a9a 100644
      .catchall {:try_start_5 .. :try_end_5} :catchall_3
 diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda11.smali b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda11.smali
 deleted file mode 100644
-index 867f3be3e..000000000
+index 867f3be3..00000000
 --- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda11.smali
 +++ /dev/null
 @@ -1,36 +0,0 @@
@@ -53753,48 +53698,44 @@ index 867f3be3e..000000000
 -
 -    return p0
 -.end method
-diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda2.smali b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda2.smali
-index 8de3fa20e..b60e2ffc7 100644
---- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda2.smali
-+++ b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda2.smali
-@@ -3,36 +3,88 @@
+diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda6.smali b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda6.smali
+index 5e9a0d11..cb5c0014 100644
+--- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda6.smali
++++ b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda6.smali
+@@ -3,36 +3,82 @@
  .source "SourceFile"
  
  # interfaces
 -.implements Ljava/util/function/Consumer;
-+.implements Ljava/lang/Runnable;
++.implements Lcom/android/internal/util/FunctionalUtils$ThrowingSupplier;
  
  
  # instance fields
 -.field public final synthetic f$0:I
-+.field public final synthetic f$0:Ljava/lang/String;
++.field public final synthetic f$0:Lcom/android/server/pm/UserManagerService;
 +
-+.field public final synthetic f$1:Z
++.field public final synthetic f$1:Landroid/accounts/Account;
 +
-+.field public final synthetic f$2:I
++.field public final synthetic f$2:Ljava/lang/String;
 +
-+.field public final synthetic f$3:I
-+
-+.field public final synthetic f$4:Ljava/lang/String;
++.field public final synthetic f$3:Ljava/lang/String;
  
  
  # direct methods
 -.method public synthetic constructor <init>(I)V
-+.method public synthetic constructor <init>(Ljava/lang/String;IZILjava/lang/String;)V
++.method public synthetic constructor <init>(Lcom/android/server/pm/UserManagerService;Landroid/accounts/Account;Ljava/lang/String;Ljava/lang/String;)V
      .locals 0
  
      invoke-direct {p0}, Ljava/lang/Object;-><init>()V
  
--    iput p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$0:I
-+    iput-object p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$0:Ljava/lang/String;
+-    iput p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$0:I
++    iput-object p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$0:Lcom/android/server/pm/UserManagerService;
 +
-+    iput-boolean p3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$1:Z
++    iput-object p2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$1:Landroid/accounts/Account;
 +
-+    iput p2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$2:I
++    iput-object p3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$2:Ljava/lang/String;
 +
-+    iput p4, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$3:I
-+
-+    iput-object p5, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$4:Ljava/lang/String;
++    iput-object p4, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$3:Ljava/lang/String;
  
      return-void
  .end method
@@ -53803,382 +53744,28 @@ index 8de3fa20e..b60e2ffc7 100644
  # virtual methods
 -.method public final accept(Ljava/lang/Object;)V
 -    .locals 1
-+.method public final run()V
-+    .locals 6
-+
-+    iget-object v0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$0:Ljava/lang/String;
-+
-+    iget-boolean v1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$1:Z
-+
-+    iget v2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$2:I
-+
-+    iget v3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$3:I
-+
-+    iget-object p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$4:Ljava/lang/String;
-+
-+    sget-object v4, Lcom/android/server/pm/UserManagerService;->USER_INFO_DIR:Ljava/lang/String;
-+
-+    new-instance v4, Ljava/lang/StringBuilder;
-+
-+    const-string/jumbo v5, "Updated restriction "
-+
-+    invoke-direct {v4, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-+
-+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-+
-+    const-string v0, "("
-+
-+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-+
-+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
-+
-+    const-string v0, ") for User "
-+
-+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-+
-+    const-string v0, ", callingUid: "
-+
-+    const-string v1, ", stack: "
-+
-+    invoke-static {v2, v3, v0, v1, v4}, Lcom/android/server/ServiceKeeper$$ExternalSyntheticOutline0;->m(IILjava/lang/String;Ljava/lang/String;Ljava/lang/StringBuilder;)V
- 
--    iget p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;->f$0:I
-+    invoke-virtual {v4, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
- 
--    check-cast p1, Lcom/android/server/knox/dar/sdp/SdpManagerImpl;
-+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
- 
--    sget-object v0, Lcom/android/server/pm/UserManagerService;->USER_INFO_DIR:Ljava/lang/String;
-+    move-result-object p0
- 
--    invoke-virtual {p1, p0}, Lcom/android/server/knox/dar/sdp/SdpManagerImpl;->welcomeNewUser(I)V
-+    invoke-static {p0}, Lcom/samsung/android/server/pm/PmLog;->logDebugInfo(Ljava/lang/String;)V
- 
-     return-void
- .end method
-diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda3.smali b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda3.smali
-index 08f648840..7bc319938 100644
---- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda3.smali
-+++ b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda3.smali
-@@ -3,88 +3,32 @@
- .source "SourceFile"
- 
- # interfaces
--.implements Ljava/lang/Runnable;
-+.implements Landroid/app/KeyguardManager$KeyguardLockedStateListener;
- 
- 
- # instance fields
--.field public final synthetic f$0:Ljava/lang/String;
--
--.field public final synthetic f$1:Z
--
--.field public final synthetic f$2:I
--
--.field public final synthetic f$3:I
--
--.field public final synthetic f$4:Ljava/lang/String;
-+.field public final synthetic f$0:Lcom/android/server/pm/UserManagerService;
- 
- 
- # direct methods
--.method public synthetic constructor <init>(Ljava/lang/String;IZILjava/lang/String;)V
-+.method public synthetic constructor <init>(Lcom/android/server/pm/UserManagerService;)V
-     .locals 0
- 
-     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
- 
--    iput-object p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$0:Ljava/lang/String;
--
--    iput-boolean p3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$1:Z
--
--    iput p2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$2:I
--
--    iput p4, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$3:I
--
--    iput-object p5, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$4:Ljava/lang/String;
-+    iput-object p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$0:Lcom/android/server/pm/UserManagerService;
- 
-     return-void
- .end method
- 
- 
- # virtual methods
--.method public final run()V
--    .locals 6
--
--    iget-object v0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$0:Ljava/lang/String;
--
--    iget-boolean v1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$1:Z
--
--    iget v2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$2:I
--
--    iget v3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$3:I
--
--    iget-object p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$4:Ljava/lang/String;
--
--    sget-object v4, Lcom/android/server/pm/UserManagerService;->USER_INFO_DIR:Ljava/lang/String;
--
--    new-instance v4, Ljava/lang/StringBuilder;
--
--    const-string/jumbo v5, "Updated restriction "
--
--    invoke-direct {v4, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
--
--    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
--
--    const-string v0, "("
--
--    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
--
--    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
--
--    const-string v0, ") for User "
--
--    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
--
--    const-string v0, ", callingUid: "
--
--    const-string v1, ", stack: "
--
--    invoke-static {v2, v3, v0, v1, v4}, Lcom/android/server/ServiceKeeper$$ExternalSyntheticOutline0;->m(IILjava/lang/String;Ljava/lang/String;Ljava/lang/StringBuilder;)V
--
--    invoke-virtual {v4, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
--
--    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-+.method public final onKeyguardLockedStateChanged(Z)V
-+    .locals 0
- 
--    move-result-object p0
-+    iget-object p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;->f$0:Lcom/android/server/pm/UserManagerService;
- 
--    invoke-static {p0}, Lcom/samsung/android/server/pm/PmLog;->logDebugInfo(Ljava/lang/String;)V
-+    invoke-virtual {p0, p1}, Lcom/android/server/pm/UserManagerService;->tryAutoLockingPrivateSpaceOnKeyguardChanged(Z)V
- 
-     return-void
- .end method
-diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda4.smali b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda4.smali
-index f8ff8f37e..03f2fdb2e 100644
---- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda4.smali
-+++ b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda4.smali
-@@ -3,32 +3,53 @@
- .source "SourceFile"
- 
- # interfaces
--.implements Landroid/app/KeyguardManager$KeyguardLockedStateListener;
-+.implements Lcom/android/server/pm/ResilientAtomicFile$ReadEventLogger;
- 
- 
- # instance fields
- .field public final synthetic f$0:Lcom/android/server/pm/UserManagerService;
- 
-+.field public final synthetic f$1:I
-+
- 
- # direct methods
--.method public synthetic constructor <init>(Lcom/android/server/pm/UserManagerService;)V
-+.method public synthetic constructor <init>(Lcom/android/server/pm/UserManagerService;I)V
-     .locals 0
- 
-     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
- 
-     iput-object p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;->f$0:Lcom/android/server/pm/UserManagerService;
- 
-+    iput p2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;->f$1:I
-+
-     return-void
- .end method
- 
- 
- # virtual methods
--.method public final onKeyguardLockedStateChanged(Z)V
--    .locals 0
-+.method public final logEvent(ILjava/lang/String;)V
-+    .locals 1
-+
-+    sget-object p1, Lcom/android/server/pm/UserManagerService;->USER_INFO_DIR:Ljava/lang/String;
-+
-+    iget-object p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;->f$0:Lcom/android/server/pm/UserManagerService;
-+
-+    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+
-+    const-string/jumbo v0, "UserManagerService"
-+
-+    invoke-static {v0, p2}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;)I
-+
-+    iget p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;->f$1:I
-+
-+    invoke-virtual {p1, p0}, Lcom/android/server/pm/UserManagerService;->getUserDataNoChecks(I)Lcom/android/server/pm/UserManagerService$UserData;
-+
-+    move-result-object p2
- 
--    iget-object p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;->f$0:Lcom/android/server/pm/UserManagerService;
-+    if-eqz p2, :cond_0
- 
--    invoke-virtual {p0, p1}, Lcom/android/server/pm/UserManagerService;->tryAutoLockingPrivateSpaceOnKeyguardChanged(Z)V
-+    invoke-virtual {p1, p0}, Lcom/android/server/pm/UserManagerService;->scheduleWriteUser(I)V
- 
-+    :cond_0
-     return-void
- .end method
-diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda5.smali b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda5.smali
-index d0bbcd3a4..681bba185 100644
---- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda5.smali
-+++ b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda5.smali
-@@ -3,7 +3,7 @@
- .source "SourceFile"
- 
- # interfaces
--.implements Lcom/android/server/pm/ResilientAtomicFile$ReadEventLogger;
-+.implements Ljava/lang/Runnable;
- 
- 
- # instance fields
-@@ -11,9 +11,15 @@
- 
- .field public final synthetic f$1:I
- 
-+.field public final synthetic f$2:Z
-+
-+.field public final synthetic f$3:Landroid/content/IntentSender;
-+
-+.field public final synthetic f$4:Ljava/lang/String;
-+
- 
- # direct methods
--.method public synthetic constructor <init>(Lcom/android/server/pm/UserManagerService;I)V
-+.method public synthetic constructor <init>(Lcom/android/server/pm/UserManagerService;IZLandroid/content/IntentSender;Ljava/lang/String;)V
-     .locals 0
- 
-     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
-@@ -22,34 +28,33 @@
- 
-     iput p2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$1:I
- 
--    return-void
--.end method
-+    iput-boolean p3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$2:Z
- 
-+    iput-object p4, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$3:Landroid/content/IntentSender;
- 
--# virtual methods
--.method public final logEvent(ILjava/lang/String;)V
--    .locals 1
-+    iput-object p5, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$4:Ljava/lang/String;
- 
--    sget-object p1, Lcom/android/server/pm/UserManagerService;->USER_INFO_DIR:Ljava/lang/String;
-+    return-void
-+.end method
- 
--    iget-object p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$0:Lcom/android/server/pm/UserManagerService;
- 
--    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-+# virtual methods
-+.method public final run()V
-+    .locals 5
- 
--    const-string/jumbo v0, "UserManagerService"
-+    iget-object v0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$0:Lcom/android/server/pm/UserManagerService;
- 
--    invoke-static {v0, p2}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;)I
-+    iget v1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$1:I
- 
--    iget p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$1:I
-+    iget-boolean v2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$2:Z
- 
--    invoke-virtual {p1, p0}, Lcom/android/server/pm/UserManagerService;->getUserDataNoChecks(I)Lcom/android/server/pm/UserManagerService$UserData;
-+    iget-object v3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$3:Landroid/content/IntentSender;
- 
--    move-result-object p2
-+    iget-object p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;->f$4:Ljava/lang/String;
- 
--    if-eqz p2, :cond_0
-+    sget-object v4, Lcom/android/server/pm/UserManagerService;->USER_INFO_DIR:Ljava/lang/String;
- 
--    invoke-virtual {p1, p0}, Lcom/android/server/pm/UserManagerService;->scheduleWriteUser(I)V
-+    invoke-virtual {v0, v1, v2, v3, p0}, Lcom/android/server/pm/UserManagerService;->setQuietModeEnabled(IZLandroid/content/IntentSender;Ljava/lang/String;)V
- 
--    :cond_0
-     return-void
- .end method
-diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda6.smali b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda6.smali
-index 299dd9c08..cb5c00141 100644
---- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda6.smali
-+++ b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda6.smali
-@@ -3,58 +3,82 @@
- .source "SourceFile"
- 
- # interfaces
--.implements Ljava/lang/Runnable;
-+.implements Lcom/android/internal/util/FunctionalUtils$ThrowingSupplier;
- 
- 
- # instance fields
- .field public final synthetic f$0:Lcom/android/server/pm/UserManagerService;
- 
--.field public final synthetic f$1:I
-+.field public final synthetic f$1:Landroid/accounts/Account;
- 
--.field public final synthetic f$2:Z
-+.field public final synthetic f$2:Ljava/lang/String;
- 
--.field public final synthetic f$3:Landroid/content/IntentSender;
--
--.field public final synthetic f$4:Ljava/lang/String;
-+.field public final synthetic f$3:Ljava/lang/String;
- 
- 
- # direct methods
--.method public synthetic constructor <init>(Lcom/android/server/pm/UserManagerService;IZLandroid/content/IntentSender;Ljava/lang/String;)V
-+.method public synthetic constructor <init>(Lcom/android/server/pm/UserManagerService;Landroid/accounts/Account;Ljava/lang/String;Ljava/lang/String;)V
-     .locals 0
- 
-     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
- 
-     iput-object p1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$0:Lcom/android/server/pm/UserManagerService;
- 
--    iput p2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$1:I
--
--    iput-boolean p3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$2:Z
-+    iput-object p2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$1:Landroid/accounts/Account;
- 
--    iput-object p4, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$3:Landroid/content/IntentSender;
-+    iput-object p3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$2:Ljava/lang/String;
- 
--    iput-object p5, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$4:Ljava/lang/String;
-+    iput-object p4, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$3:Ljava/lang/String;
- 
-     return-void
- .end method
- 
- 
- # virtual methods
--.method public final run()V
--    .locals 5
 +.method public final getOrThrow()Ljava/lang/Object;
 +    .locals 4
  
-     iget-object v0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$0:Lcom/android/server/pm/UserManagerService;
+-    iget p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$0:I
++    iget-object v0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$0:Lcom/android/server/pm/UserManagerService;
  
--    iget v1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$1:I
+-    check-cast p1, Lcom/android/server/knox/dar/sdp/SdpManagerImpl;
 +    iget-object v1, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$1:Landroid/accounts/Account;
  
--    iget-boolean v2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$2:Z
+-    sget-object v0, Lcom/android/server/pm/UserManagerService;->USER_INFO_DIR:Ljava/lang/String;
 +    iget-object v2, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$2:Ljava/lang/String;
  
--    iget-object v3, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$3:Landroid/content/IntentSender;
+-    invoke-virtual {p1, p0}, Lcom/android/server/knox/dar/sdp/SdpManagerImpl;->welcomeNewUser(I)V
 +    iget-object p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$3:Ljava/lang/String;
  
--    iget-object p0, p0, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;->f$4:Ljava/lang/String;
-+    iget-object v3, v0, Lcom/android/server/pm/UserManagerService;->mContext:Landroid/content/Context;
- 
--    sget-object v4, Lcom/android/server/pm/UserManagerService;->USER_INFO_DIR:Ljava/lang/String;
-+    invoke-static {v3}, Landroid/accounts/AccountManager;->get(Landroid/content/Context;)Landroid/accounts/AccountManager;
- 
--    invoke-virtual {v0, v1, v2, v3, p0}, Lcom/android/server/pm/UserManagerService;->setQuietModeEnabled(IZLandroid/content/IntentSender;Ljava/lang/String;)V
-+    move-result-object v3
- 
 -    return-void
++    iget-object v3, v0, Lcom/android/server/pm/UserManagerService;->mContext:Landroid/content/Context;
++
++    invoke-static {v3}, Landroid/accounts/AccountManager;->get(Landroid/content/Context;)Landroid/accounts/AccountManager;
++
++    move-result-object v3
++
 +    invoke-virtual {v3, v1}, Landroid/accounts/AccountManager;->someUserHasAccount(Landroid/accounts/Account;)Z
 +
 +    move-result v1
@@ -54211,7 +53798,7 @@ index 299dd9c08..cb5c00141 100644
  .end method
 diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda7.smali b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda7.smali
 deleted file mode 100644
-index a327f400c..000000000
+index a327f400..00000000
 --- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda7.smali
 +++ /dev/null
 @@ -1,84 +0,0 @@
@@ -54303,7 +53890,7 @@ diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSy
 similarity index 82%
 rename from smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda10.smali
 rename to smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda8.smali
-index 21bf724b1..b505391d1 100644
+index 21bf724b..b505391d 100644
 --- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda10.smali
 +++ b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda8.smali
 @@ -1,4 +1,4 @@
@@ -54343,7 +53930,7 @@ index 21bf724b1..b505391d1 100644
      iget-object v2, v0, Lcom/android/server/pm/UserManagerService;->mPm:Lcom/android/server/pm/PackageManagerService;
  
 diff --git a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda9.smali b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda9.smali
-index 6b8f873b8..323349603 100644
+index 6b8f873b..32334960 100644
 --- a/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda9.smali
 +++ b/smali_classes2/com/android/server/pm/UserManagerService$$ExternalSyntheticLambda9.smali
 @@ -3,116 +3,34 @@
@@ -54473,7 +54060,7 @@ index 6b8f873b8..323349603 100644
 +    return p0
  .end method
 diff --git a/smali_classes2/com/android/server/pm/UserManagerService$LifeCycle.smali b/smali_classes2/com/android/server/pm/UserManagerService$LifeCycle.smali
-index f8ba45c5d..795ca4924 100644
+index f8ba45c5..795ca492 100644
 --- a/smali_classes2/com/android/server/pm/UserManagerService$LifeCycle.smali
 +++ b/smali_classes2/com/android/server/pm/UserManagerService$LifeCycle.smali
 @@ -347,9 +347,9 @@
@@ -54501,18 +54088,9 @@ index f8ba45c5d..795ca4924 100644
      const/16 p0, 0x27b0
  
 diff --git a/smali_classes2/com/android/server/pm/UserManagerService.smali b/smali_classes2/com/android/server/pm/UserManagerService.smali
-index 7d89dd640..999613d9f 100644
+index 8d85f10a..e69b3ad2 100644
 --- a/smali_classes2/com/android/server/pm/UserManagerService.smali
 +++ b/smali_classes2/com/android/server/pm/UserManagerService.smali
-@@ -66,7 +66,7 @@
- 
- .field public final mIsUserManaged:Landroid/util/SparseBooleanArray;
- 
--.field public mKeyguardLockedStateListener:Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;
-+.field public mKeyguardLockedStateListener:Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;
- 
- .field public final mLastConfiguration:Landroid/content/res/Configuration;
- 
 @@ -96,10 +96,6 @@
  
  .field public final mRestrictionsLock:Ljava/lang/Object;
@@ -54535,7 +54113,7 @@ index 7d89dd640..999613d9f 100644
      new-instance v3, Ljava/util/concurrent/CountDownLatch;
  
      const/4 v5, 0x1
-@@ -4644,9 +4636,9 @@
+@@ -4673,9 +4665,9 @@
  
      invoke-virtual {p0}, Lcom/android/server/pm/UserManagerService;->updateUserIds()V
  
@@ -54547,886 +54125,43 @@ index 7d89dd640..999613d9f 100644
  
      invoke-static {p1}, Landroid/os/Binder;->withCleanCallingIdentity(Lcom/android/internal/util/FunctionalUtils$ThrowingRunnable;)V
  
-@@ -5322,7 +5314,7 @@
- 
-     const/16 p1, 0x0
- 
--    if-eqz v8, :cond_5b
-+    if-eqz v8, :cond_59
- 
-     invoke-virtual {v0}, Ljava/lang/String;->intern()Ljava/lang/String;
- 
-@@ -5338,31 +5330,31 @@
- 
-     move-result v19
- 
--    if-eqz v19, :cond_5a
-+    if-eqz v19, :cond_58
- 
-     move-object/from16 v27, v10
- 
-     and-int/lit16 v10, v0, 0x800
- 
--    if-nez v10, :cond_59
-+    if-nez v10, :cond_57
- 
-     invoke-static {v8}, Lcom/android/server/pm/UserManagerService;->isUserTypeEnabled(Lcom/android/server/pm/UserTypeDetails;)Z
- 
-     move-result v10
- 
--    if-eqz v10, :cond_58
-+    move/from16 p2, v10
- 
--    invoke-static {v9}, Lcom/samsung/android/core/pm/mm/MaintenanceModeUtils;->isUserTypeMaintenanceMode(Ljava/lang/String;)Z
-+    if-eqz p2, :cond_56
- 
--    move-result v10
-+    invoke-static {v9}, Lcom/samsung/android/core/pm/mm/MaintenanceModeUtils;->isUserTypeMaintenanceMode(Ljava/lang/String;)Z
- 
--    move/from16 p2, v10
-+    move-result v28
- 
-     iget-object v10, v1, Lcom/android/server/pm/UserManagerService;->mUsersLock:Ljava/lang/Object;
- 
-     monitor-enter v10
- 
--    if-eqz p2, :cond_5
-+    if-eqz v28, :cond_5
- 
-     :try_start_0
-     iget-object v4, v1, Lcom/android/server/pm/UserManagerService;->mPm:Lcom/android/server/pm/PackageManagerService;
-@@ -5373,7 +5365,7 @@
- 
-     move-result-object v4
- 
--    move-object/from16 v28, v11
-+    move-object/from16 v29, v11
- 
-     iget-boolean v11, v1, Lcom/android/server/pm/UserManagerService;->mForceEphemeralUsers:Z
- 
-@@ -5458,7 +5450,7 @@
-     goto/16 :goto_38
- 
-     :cond_5
--    move-object/from16 v28, v11
-+    move-object/from16 v29, v11
- 
-     move-object/from16 v19, v12
- 
-@@ -5568,7 +5560,7 @@
- 
-     if-nez v4, :cond_a
- 
--    if-nez p2, :cond_a
-+    if-nez v28, :cond_a
- 
-     invoke-virtual {v1, v0, v5, v9, v7}, Lcom/android/server/pm/UserManagerService;->convertPreCreatedUserIfPossible(ILjava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Landroid/content/pm/UserInfo;
- 
-@@ -5592,7 +5584,7 @@
- 
-     move-result v4
- 
--    if-nez v4, :cond_57
-+    if-nez v4, :cond_55
- 
-     and-int/lit16 v4, v0, 0x4000
- 
-@@ -5626,7 +5618,7 @@
- 
-     invoke-static {v9}, Landroid/os/UserManager;->isUserTypeRestricted(Ljava/lang/String;)Z
- 
--    move-result v29
-+    move-result v30
- 
-     invoke-static {v9}, Landroid/os/UserManager;->isUserTypeDemo(Ljava/lang/String;)Z
- 
-@@ -5654,7 +5646,7 @@
-     :goto_9
-     invoke-static {v9}, Landroid/os/UserManager;->isUserTypeManagedProfile(Ljava/lang/String;)Z
- 
--    move-result v30
-+    move-result v31
- 
-     const/high16 v20, 0x20000
- 
-@@ -5686,7 +5678,7 @@
- 
-     move-result v0
- 
--    move/from16 v31, v4
-+    move/from16 v32, v4
- 
-     const/16 v4, 0x3e8
- 
-@@ -5699,7 +5691,7 @@
-     :cond_10
-     move/from16 v22, v0
- 
--    move/from16 v31, v4
-+    move/from16 v32, v4
- 
-     :cond_11
-     const/4 v0, 0x0
-@@ -5719,12 +5711,12 @@
- 
-     if-eqz v23, :cond_12
- 
--    const/16 v32, 0x1
-+    const/16 v33, 0x1
- 
-     goto :goto_c
- 
-     :cond_12
--    const/16 v32, 0x0
-+    const/16 v33, 0x0
- 
-     :goto_c
-     const/high16 v23, 0x2000000
-@@ -5733,17 +5725,17 @@
- 
-     if-eqz v23, :cond_13
- 
--    const/16 v33, 0x1
-+    const/16 v34, 0x1
- 
-     goto :goto_d
- 
-     :cond_13
--    const/16 v33, 0x0
-+    const/16 v34, 0x0
- 
-     :goto_d
--    if-nez v32, :cond_15
-+    if-nez v33, :cond_15
- 
--    if-eqz v33, :cond_14
-+    if-eqz v34, :cond_14
- 
-     goto :goto_e
- 
-@@ -5757,7 +5749,7 @@
-     const/16 v23, 0x1
- 
-     :goto_f
--    if-eqz v30, :cond_16
-+    if-eqz v31, :cond_16
- 
-     if-eqz v10, :cond_17
- 
-@@ -5765,37 +5757,21 @@
-     if-eqz v23, :cond_18
- 
-     :cond_17
--    const/16 v34, 0x1
-+    const/16 v35, 0x1
- 
-     goto :goto_10
- 
-     :cond_18
--    const/16 v34, 0x0
--
--    :goto_10
--    if-eqz v30, :cond_19
+@@ -5798,22 +5790,8 @@
+     const/16 v29, 0x0
+ 
+     :goto_10
+-    if-eqz v25, :cond_19
 -
 -    if-nez v3, :cond_19
 -
--    if-nez v23, :cond_19
+-    if-nez v20, :cond_19
 -
--    if-nez v10, :cond_19
+-    if-nez v7, :cond_19
 -
--    const/16 v35, 0x1
+-    const/16 v30, 0x1
 -
 -    goto :goto_11
 -
 -    :cond_19
-     const/16 v35, 0x0
+     const/16 v30, 0x0
  
 -    :goto_11
--    if-eqz v3, :cond_1a
-+    :goto_10
-+    if-eqz v3, :cond_19
+     if-eqz v3, :cond_1a
  
-     const/high16 v23, 0x40000
+     const/high16 v20, 0x40000
+@@ -6499,10 +6477,59 @@
  
-     or-int v22, v22, v23
- 
--    :cond_1a
-+    :cond_19
-     move/from16 v23, v4
- 
-     move/from16 v4, v22
-@@ -5804,16 +5780,16 @@
- 
-     and-int v22, v4, v22
- 
--    if-eqz v22, :cond_1b
-+    if-eqz v22, :cond_1a
- 
-     const/16 v22, 0x1
- 
--    goto :goto_12
-+    goto :goto_11
- 
--    :cond_1b
-+    :cond_1a
-     const/16 v22, 0x0
- 
--    :goto_12
-+    :goto_11
-     invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
- 
-     move-result-wide v36
-@@ -5831,7 +5807,7 @@
- 
-     const/16 v10, -0x2710
- 
--    if-eq v2, v10, :cond_1d
-+    if-eq v2, v10, :cond_1c
- 
-     :try_start_3
-     iget-object v10, v1, Lcom/android/server/pm/UserManagerService;->mUsersLock:Ljava/lang/Object;
-@@ -5849,13 +5825,13 @@
-     :try_end_4
-     .catchall {:try_start_4 .. :try_end_4} :catchall_2
- 
--    if-eqz v39, :cond_1c
-+    if-eqz v39, :cond_1b
- 
-     move-object/from16 v6, v39
- 
--    goto :goto_15
-+    goto :goto_14
- 
--    :cond_1c
-+    :cond_1b
-     :try_start_5
-     new-instance v0, Ljava/lang/StringBuilder;
- 
-@@ -5875,10 +5851,10 @@
-     :try_end_5
-     .catchall {:try_start_5 .. :try_end_5} :catchall_1
- 
--    :goto_13
-+    :goto_12
-     move-object/from16 v9, p1
- 
--    :goto_14
-+    :goto_13
-     const/4 v12, 0x0
- 
-     goto/16 :goto_35
-@@ -5886,7 +5862,7 @@
-     :catchall_1
-     move-exception v0
- 
--    goto :goto_13
-+    goto :goto_12
- 
-     :catchall_2
-     move-exception v0
-@@ -5899,11 +5875,11 @@
-     :try_start_7
-     throw v0
- 
--    :cond_1d
-+    :cond_1c
-     move-object/from16 v6, p1
- 
--    :goto_15
--    if-eqz v31, :cond_1f
-+    :goto_14
-+    if-eqz v32, :cond_1e
- 
-     invoke-virtual {v1}, Lcom/android/server/pm/UserManagerService;->getMainUserIdUnchecked()I
- 
-@@ -5913,11 +5889,11 @@
- 
-     const/16 v11, -0x2710
- 
--    if-ne v10, v11, :cond_1e
-+    if-ne v10, v11, :cond_1d
- 
--    goto :goto_16
-+    goto :goto_15
- 
--    :cond_1e
-+    :cond_1d
-     const-string v0, "Cannot add user with FLAG_MAIN as main user already exists."
- 
-     const/4 v2, 0x6
-@@ -5926,23 +5902,23 @@
- 
-     throw p1
- 
--    :cond_1f
-+    :cond_1e
-     move/from16 v40, v11
- 
--    :goto_16
--    if-nez p5, :cond_21
-+    :goto_15
-+    if-nez p5, :cond_20
- 
-     invoke-virtual {v1, v8}, Lcom/android/server/pm/UserManagerService;->canAddMoreUsersOfType(Lcom/android/server/pm/UserTypeDetails;)Z
- 
-     move-result v10
- 
--    if-nez v10, :cond_21
-+    if-nez v10, :cond_20
- 
--    if-eqz p2, :cond_20
-+    if-eqz v28, :cond_1f
- 
--    goto :goto_17
-+    goto :goto_16
- 
--    :cond_20
-+    :cond_1f
-     new-instance v0, Ljava/lang/StringBuilder;
- 
-     invoke-direct {v0, v15}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-@@ -5963,33 +5939,33 @@
- 
-     throw p1
- 
--    :cond_21
--    :goto_17
--    if-nez v12, :cond_23
-+    :cond_20
-+    :goto_16
-+    if-nez v12, :cond_22
- 
--    if-nez v30, :cond_23
-+    if-nez v31, :cond_22
- 
--    if-nez v21, :cond_23
-+    if-nez v21, :cond_22
- 
-     invoke-virtual {v1}, Lcom/android/server/pm/UserManagerService;->isUserLimitReached()Z
- 
-     move-result v10
- 
--    if-eqz v10, :cond_23
-+    if-eqz v10, :cond_22
- 
--    if-nez p2, :cond_23
-+    if-nez v28, :cond_22
- 
--    if-nez v38, :cond_23
-+    if-nez v38, :cond_22
- 
--    if-nez v22, :cond_23
-+    if-nez v22, :cond_22
- 
--    if-nez p3, :cond_23
-+    if-nez p3, :cond_22
- 
--    if-eqz v0, :cond_22
-+    if-eqz v0, :cond_21
- 
--    goto :goto_18
-+    goto :goto_17
- 
--    :cond_22
-+    :cond_21
-     const-string v0, "Cannot add user. Maximum user limit is reached."
- 
-     const/4 v2, 0x6
-@@ -5998,19 +5974,19 @@
- 
-     throw p1
- 
--    :cond_23
--    :goto_18
--    if-eqz v23, :cond_25
-+    :cond_22
-+    :goto_17
-+    if-eqz v23, :cond_24
- 
-     invoke-virtual {v1, v2, v4, v9}, Lcom/android/server/pm/UserManagerService;->canAddMoreProfilesToUser(IILjava/lang/String;)Z
- 
-     move-result v10
- 
--    if-eqz v10, :cond_24
-+    if-eqz v10, :cond_23
- 
--    goto :goto_19
-+    goto :goto_18
- 
--    :cond_24
-+    :cond_23
-     new-instance v0, Ljava/lang/StringBuilder;
- 
-     invoke-direct {v0, v14}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-@@ -6033,19 +6009,19 @@
- 
-     throw p1
- 
--    :cond_25
--    :goto_19
--    if-eqz p3, :cond_27
-+    :cond_24
-+    :goto_18
-+    if-eqz p3, :cond_26
- 
-     invoke-virtual {v1, v2}, Lcom/android/server/pm/UserManagerService;->canAddPrivateProfile(I)Z
- 
-     move-result v10
- 
--    if-eqz v10, :cond_26
-+    if-eqz v10, :cond_25
- 
--    goto :goto_1a
-+    goto :goto_19
- 
--    :cond_26
-+    :cond_25
-     new-instance v0, Ljava/lang/StringBuilder;
- 
-     invoke-direct {v0, v13}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-@@ -6068,11 +6044,11 @@
- 
-     throw p1
- 
--    :cond_27
--    :goto_1a
--    if-eqz v20, :cond_2b
-+    :cond_26
-+    :goto_19
-+    if-eqz v20, :cond_2a
- 
--    if-eqz v38, :cond_2b
-+    if-eqz v38, :cond_2a
- 
-     const/4 v10, 0x1
- 
-@@ -6088,8 +6064,8 @@
- 
-     const/4 v14, 0x0
- 
--    :goto_1b
--    if-ge v14, v13, :cond_29
-+    :goto_1a
-+    if-ge v14, v13, :cond_28
- 
-     invoke-virtual {v11, v14}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
- 
-@@ -6105,24 +6081,24 @@
- 
-     move-result v15
- 
--    if-eqz v15, :cond_28
-+    if-eqz v15, :cond_27
- 
--    goto :goto_1c
-+    goto :goto_1b
- 
--    :cond_28
-+    :cond_27
-     const/4 v10, 0x1
- 
--    goto :goto_1b
-+    goto :goto_1a
- 
--    :cond_29
-+    :cond_28
-     move-object/from16 v10, p1
- 
--    :goto_1c
--    if-nez v10, :cond_2a
-+    :goto_1b
-+    if-nez v10, :cond_29
- 
--    goto :goto_1d
-+    goto :goto_1c
- 
--    :cond_2a
-+    :cond_29
-     const-string v0, "Cannot add Bmode user. There already exists one."
- 
-     const/4 v2, 0x6
-@@ -6131,21 +6107,21 @@
- 
-     throw p1
- 
--    :cond_2b
--    :goto_1d
--    if-eqz v29, :cond_2d
-+    :cond_2a
-+    :goto_1c
-+    if-eqz v30, :cond_2c
- 
--    if-eqz v2, :cond_2d
-+    if-eqz v2, :cond_2c
- 
-     invoke-static {}, Lcom/android/server/pm/UserManagerService;->isCreationOverrideEnabled()Z
- 
-     move-result v10
- 
--    if-eqz v10, :cond_2c
-+    if-eqz v10, :cond_2b
- 
--    goto :goto_1e
-+    goto :goto_1d
- 
--    :cond_2c
-+    :cond_2b
-     const-string v0, "Cannot add restricted profile - parent user must be system"
- 
-     const/4 v10, 0x1
-@@ -6156,26 +6132,26 @@
-     :try_end_7
-     .catchall {:try_start_7 .. :try_end_7} :catchall_1
- 
--    :cond_2d
--    :goto_1e
--    if-eqz p2, :cond_2e
-+    :cond_2c
-+    :goto_1d
-+    if-eqz v28, :cond_2d
- 
-     const/16 v0, 0x4d
- 
--    :goto_1f
-+    :goto_1e
-     move v10, v0
- 
--    goto :goto_20
-+    goto :goto_1f
- 
--    :cond_2e
-+    :cond_2d
-     :try_start_8
-     invoke-virtual {v1, v3, v0}, Lcom/android/server/pm/UserManagerService;->getNextAvailableId(ZZ)I
- 
-     move-result v0
- 
--    goto :goto_1f
-+    goto :goto_1e
- 
--    :goto_20
-+    :goto_1f
-     const-string/jumbo v0, "UserManagerService"
- 
-     new-instance v11, Ljava/lang/StringBuilder;
-@@ -6210,7 +6186,7 @@
-     :try_end_8
-     .catchall {:try_start_8 .. :try_end_8} :catchall_13
- 
--    if-eqz v6, :cond_2f
-+    if-eqz v6, :cond_2e
- 
-     :try_start_9
-     iget-object v0, v6, Lcom/android/server/pm/UserManagerService$UserData;->info:Landroid/content/pm/UserInfo;
-@@ -6221,11 +6197,11 @@
-     :try_end_9
-     .catchall {:try_start_9 .. :try_end_9} :catchall_3
- 
--    if-eqz v0, :cond_2f
-+    if-eqz v0, :cond_2e
- 
-     or-int/lit16 v4, v4, 0x100
- 
--    goto :goto_21
-+    goto :goto_20
- 
-     :catchall_3
-     move-exception v0
-@@ -6236,20 +6212,20 @@
- 
-     goto/16 :goto_34
- 
--    :cond_2f
--    :goto_21
--    if-eqz p5, :cond_30
-+    :cond_2e
-+    :goto_20
-+    if-eqz p5, :cond_2f
- 
-     and-int/lit16 v4, v4, -0x101
- 
--    :cond_30
-+    :cond_2f
-     and-int/lit16 v0, v4, 0x100
- 
--    if-eqz v0, :cond_31
-+    if-eqz v0, :cond_30
- 
-     or-int/lit16 v4, v4, 0x2000
- 
--    :cond_31
-+    :cond_30
-     move/from16 v23, v4
- 
-     :try_start_a
-@@ -6275,7 +6251,7 @@
- 
-     move-object/from16 v4, v24
- 
--    if-eqz v40, :cond_32
-+    if-eqz v40, :cond_31
- 
-     :try_start_b
-     iput v9, v13, Landroid/content/pm/UserInfo;->serialNumber:I
-@@ -6290,9 +6266,9 @@
-     :try_end_b
-     .catchall {:try_start_b .. :try_end_b} :catchall_3
- 
--    goto :goto_22
-+    goto :goto_21
- 
--    :cond_32
-+    :cond_31
-     :try_start_c
-     iget v0, v1, Lcom/android/server/pm/UserManagerService;->mNextSerialNumber:I
- 
-@@ -6304,7 +6280,7 @@
- 
-     iput v0, v13, Landroid/content/pm/UserInfo;->serialNumber:I
- 
--    :goto_22
-+    :goto_21
-     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
- 
-     move-result-wide v14
-@@ -6313,14 +6289,14 @@
- 
-     cmp-long v0, v14, v19
- 
--    if-lez v0, :cond_33
-+    if-lez v0, :cond_32
- 
--    goto :goto_23
-+    goto :goto_22
- 
--    :cond_33
-+    :cond_32
-     const-wide/16 v14, 0x0
- 
--    :goto_23
-+    :goto_22
-     iput-wide v14, v13, Landroid/content/pm/UserInfo;->creationTime:J
- 
-     const/4 v14, 0x1
-@@ -6341,11 +6317,11 @@
-     :try_end_c
-     .catchall {:try_start_c .. :try_end_c} :catchall_10
- 
--    if-eqz v0, :cond_34
-+    if-eqz v0, :cond_33
- 
-     const/16 v0, -0x2710
- 
--    if-eq v2, v0, :cond_34
-+    if-eq v2, v0, :cond_33
- 
-     :try_start_d
-     invoke-virtual {v1, v2, v4}, Lcom/android/server/pm/UserManagerService;->getFreeProfileBadgeLU(ILjava/lang/String;)I
-@@ -6356,7 +6332,7 @@
-     :try_end_d
-     .catchall {:try_start_d .. :try_end_d} :catchall_3
- 
--    :cond_34
-+    :cond_33
-     :try_start_e
-     new-instance v15, Lcom/android/server/pm/UserManagerService$UserData;
- 
-@@ -6398,9 +6374,9 @@
-     :try_end_10
-     .catchall {:try_start_10 .. :try_end_10} :catchall_e
- 
--    if-eqz v6, :cond_38
-+    if-eqz v6, :cond_37
- 
--    if-eqz v40, :cond_36
-+    if-eqz v40, :cond_35
- 
-     :try_start_11
-     iget-object v0, v6, Lcom/android/server/pm/UserManagerService$UserData;->info:Landroid/content/pm/UserInfo;
-@@ -6409,7 +6385,7 @@
- 
-     const/16 v11, -0x2710
- 
--    if-ne v3, v11, :cond_35
-+    if-ne v3, v11, :cond_34
- 
-     iget v3, v0, Landroid/content/pm/UserInfo;->id:I
- 
-@@ -6417,27 +6393,27 @@
- 
-     invoke-virtual {v1, v6}, Lcom/android/server/pm/UserManagerService;->writeUserLP(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
--    goto :goto_24
-+    goto :goto_23
- 
-     :catchall_4
-     move-exception v0
- 
-     move-object v9, v15
- 
--    goto/16 :goto_14
-+    goto/16 :goto_13
- 
--    :cond_35
--    :goto_24
-+    :cond_34
-+    :goto_23
-     iget-object v0, v6, Lcom/android/server/pm/UserManagerService$UserData;->info:Landroid/content/pm/UserInfo;
- 
-     iget v0, v0, Landroid/content/pm/UserInfo;->profileGroupId:I
- 
-     iput v0, v13, Landroid/content/pm/UserInfo;->profileGroupId:I
- 
--    goto :goto_25
-+    goto :goto_24
- 
--    :cond_36
--    if-eqz v29, :cond_38
-+    :cond_35
-+    if-eqz v30, :cond_37
- 
-     iget-object v0, v6, Lcom/android/server/pm/UserManagerService$UserData;->info:Landroid/content/pm/UserInfo;
- 
-@@ -6445,7 +6421,7 @@
- 
-     const/16 v11, -0x2710
- 
--    if-ne v3, v11, :cond_37
-+    if-ne v3, v11, :cond_36
- 
-     iget v3, v0, Landroid/content/pm/UserInfo;->id:I
- 
-@@ -6453,7 +6429,7 @@
- 
-     invoke-virtual {v1, v6}, Lcom/android/server/pm/UserManagerService;->writeUserLP(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
--    :cond_37
-+    :cond_36
-     iget-object v0, v6, Lcom/android/server/pm/UserManagerService$UserData;->info:Landroid/content/pm/UserInfo;
- 
-     iget v0, v0, Landroid/content/pm/UserInfo;->restrictedProfileParentId:I
-@@ -6462,14 +6438,14 @@
-     :try_end_11
-     .catchall {:try_start_11 .. :try_end_11} :catchall_4
- 
--    :cond_38
--    :goto_25
-+    :cond_37
-+    :goto_24
-     :try_start_12
-     monitor-exit v7
-     :try_end_12
-     .catchall {:try_start_12 .. :try_end_12} :catchall_e
- 
--    if-eqz v34, :cond_45
-+    if-eqz v35, :cond_45
- 
-     :try_start_13
-     invoke-virtual {v1}, Lcom/android/server/pm/UserManagerService;->getDarManagerService()Lcom/samsung/android/knox/dar/IDarManagerService;
-@@ -6480,7 +6456,7 @@
-     :try_end_13
-     .catchall {:try_start_13 .. :try_end_13} :catchall_5
- 
--    if-eqz v0, :cond_39
-+    if-eqz v0, :cond_38
- 
-     :try_start_14
-     invoke-virtual {v1}, Lcom/android/server/pm/UserManagerService;->getDarManagerService()Lcom/samsung/android/knox/dar/IDarManagerService;
-@@ -6494,7 +6470,7 @@
-     .catch Landroid/os/RemoteException; {:try_start_14 .. :try_end_14} :catch_0
-     .catchall {:try_start_14 .. :try_end_14} :catchall_5
- 
--    goto :goto_27
-+    goto :goto_26
- 
-     :catch_0
-     move-exception v0
-@@ -6514,20 +6490,20 @@
- 
-     invoke-static {v3, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
- 
--    :goto_26
-+    :goto_25
-     const/4 v0, 0x0
- 
--    goto :goto_27
-+    goto :goto_26
- 
--    :cond_39
-+    :cond_38
-     const-string/jumbo v0, "check Device Integrity - failed. cannot get DAR Service"
- 
-     invoke-static {v3, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
- 
--    goto :goto_26
-+    goto :goto_25
- 
--    :goto_27
--    if-nez v0, :cond_3b
-+    :goto_26
-+    if-nez v0, :cond_3a
- 
-     const-string/jumbo v0, "UserManagerService"
- 
-@@ -6537,11 +6513,11 @@
-     :try_end_15
-     .catchall {:try_start_15 .. :try_end_15} :catchall_5
- 
--    if-eqz p2, :cond_3a
-+    if-eqz v28, :cond_39
- 
-     invoke-virtual {v1, v15}, Lcom/android/server/pm/UserManagerService;->cleanUpMaintenanceModeUserDebris(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
--    :cond_3a
-+    :cond_39
-     invoke-static/range {v36 .. v37}, Landroid/os/Binder;->restoreCallingIdentity(J)V
- 
-     return-object p1
-@@ -6555,7 +6531,7 @@
- 
-     goto/16 :goto_36
- 
--    :cond_3b
-+    :cond_3a
-     :try_start_16
-     const-string/jumbo v0, "ro.product.first_api_level"
- 
-@@ -6567,7 +6543,7 @@
- 
-     const/16 v3, 0x23
- 
--    if-lt v0, v3, :cond_3c
-+    if-lt v0, v3, :cond_3b
- 
-     const-string/jumbo v0, "UserManagerService"
- 
-@@ -6577,18 +6553,69 @@
- 
-     const/4 v0, 0x0
- 
--    goto :goto_28
-+    goto :goto_27
- 
--    :cond_3c
-+    :cond_3b
-     const/4 v0, 0x1
- 
--    :goto_28
-+    :goto_27
-     if-eqz v0, :cond_3e
+     if-eqz v0, :cond_3a
  
 -    invoke-virtual {v1}, Lcom/android/server/pm/UserManagerService;->isDeviceRootKeyInstalled()Z
 +    invoke-virtual {v1}, Lcom/android/server/pm/UserManagerService;->getDarManagerService()Lcom/samsung/android/knox/dar/IDarManagerService;
 +
 +    move-result-object v0
 +
-+    const-string/jumbo v3, "UserManagerService"
-+    :try_end_16
-+    .catchall {:try_start_16 .. :try_end_16} :catchall_5
++    const-string/jumbo v7, "UserManagerService"
 +
-+    if-eqz v0, :cond_3c
++    if-eqz v0, :cond_drk_null
 +
-+    :try_start_17
++    :try_start_drk
 +    invoke-virtual {v1}, Lcom/android/server/pm/UserManagerService;->getDarManagerService()Lcom/samsung/android/knox/dar/IDarManagerService;
 +
 +    move-result-object v0
@@ -55434,562 +54169,68 @@ index 7d89dd640..999613d9f 100644
 +    invoke-interface {v0}, Lcom/samsung/android/knox/dar/IDarManagerService;->isDeviceRootKeyInstalled()Z
  
      move-result v0
-+    :try_end_17
-+    .catch Landroid/os/RemoteException; {:try_start_17 .. :try_end_17} :catch_1
-+    .catchall {:try_start_17 .. :try_end_17} :catchall_5
++    :try_end_drk
++    .catch Landroid/os/RemoteException; {:try_start_drk .. :try_end_drk} :catch_drk
++    .catchall {:try_start_drk .. :try_end_drk} :catchall_5
 +
-+    goto :goto_29
++    goto :goto_drk_done
 +
-+    :catch_1
++    :catch_drk
 +    move-exception v0
 +
-+    :try_start_18
-+    new-instance v6, Ljava/lang/StringBuilder;
++    new-instance v14, Ljava/lang/StringBuilder;
 +
 +    const-string/jumbo v7, "check Device Root Key - Remote Exception : "
 +
-+    invoke-direct {v6, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++    invoke-direct {v14, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 +
-+    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
++    invoke-virtual {v14, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 +
-+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++    invoke-virtual {v14}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 +
 +    move-result-object v0
 +
-+    invoke-static {v3, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
++    const-string/jumbo v7, "UserManagerService"
 +
-+    :goto_28
++    invoke-static {v7, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
++
 +    const/4 v0, 0x0
 +
-+    goto :goto_29
- 
-+    :cond_3c
++    goto :goto_drk_done
++
++    :cond_drk_null
 +    const-string/jumbo v0, "check Device Root Key - failed. cannot get DAR Service"
+ 
++    invoke-static {v7, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    invoke-static {v3, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
++    const/4 v0, 0x0
 +
-+    goto :goto_28
-+
-+    :goto_29
-     if-nez v0, :cond_3e
++    :goto_drk_done
+     if-nez v0, :cond_3a
  
      const-string/jumbo v0, "UserManagerService"
-@@ -6596,10 +6623,10 @@
-     const-string v2, "Failed in (DRK)Device Root Key check"
+@@ -6535,7 +6562,11 @@
  
-     invoke-static {v0, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
--    :try_end_16
--    .catchall {:try_start_16 .. :try_end_16} :catchall_5
-+    :try_end_18
-+    .catchall {:try_start_18 .. :try_end_18} :catchall_5
- 
--    if-eqz p2, :cond_3d
-+    if-eqz v28, :cond_3d
- 
-     invoke-virtual {v1, v15}, Lcom/android/server/pm/UserManagerService;->cleanUpMaintenanceModeUserDebris(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
-@@ -6609,19 +6636,23 @@
-     return-object p1
- 
-     :cond_3e
--    :try_start_17
-+    :try_start_19
-     const-string v0, "KnoxTestKeyUMS"
--    :try_end_17
--    .catchall {:try_start_17 .. :try_end_17} :catchall_5
-+    :try_end_19
-+    .catchall {:try_start_19 .. :try_end_19} :catchall_5
- 
--    :try_start_18
-+    :try_start_1a
-     new-instance v3, Lcom/samsung/android/security/keystore/AttestationUtils;
- 
-     invoke-direct {v3}, Lcom/samsung/android/security/keystore/AttestationUtils;-><init>()V
- 
-     new-instance v6, Lcom/samsung/android/security/keystore/AttestParameterSpec$Builder;
+     new-instance v8, Lcom/samsung/android/security/keystore/AttestParameterSpec$Builder;
  
 -    invoke-static {}, Lcom/android/server/knox/dar/SecureUtil;->generateRandomBytes()[B
-+    sget-object v7, Lcom/android/server/knox/dar/SecureUtil;->sSecureRandom:Ljava/security/SecureRandom;
++    sget-object v14, Lcom/android/server/knox/dar/SecureUtil;->sSecureRandom:Ljava/security/SecureRandom;
 +
-+    const/16 v11, 0x8
++    const/16 v10, 0x8
 +
-+    invoke-virtual {v7, v11}, Ljava/security/SecureRandom;->generateSeed(I)[B
++    invoke-virtual {v14, v10}, Ljava/security/SecureRandom;->generateSeed(I)[B
  
-     move-result-object v7
+     move-result-object v10
  
-@@ -6647,20 +6678,20 @@
- 
-     iget-boolean v11, v6, Lcom/samsung/android/security/keystore/AttestParameterSpec$Builder;->mVerifiableIntegrity:Z
- 
--    move-object/from16 v20, v0
-+    move-object/from16 p2, v0
- 
-     iget-object v0, v6, Lcom/samsung/android/security/keystore/AttestParameterSpec$Builder;->mSpec:Landroid/security/keystore/KeyGenParameterSpec;
- 
-     iget-object v6, v6, Lcom/samsung/android/security/keystore/AttestParameterSpec$Builder;->mChallenge:[B
--    :try_end_18
--    .catch Ljava/lang/Exception; {:try_start_18 .. :try_end_18} :catch_2
--    .catchall {:try_start_18 .. :try_end_18} :catchall_5
-+    :try_end_1a
-+    .catch Ljava/lang/Exception; {:try_start_1a .. :try_end_1a} :catch_3
-+    .catchall {:try_start_1a .. :try_end_1a} :catchall_5
- 
--    move/from16 v21, v12
-+    move/from16 v20, v12
- 
-     const/4 v12, 0x0
- 
--    :try_start_19
-+    :try_start_1b
-     invoke-direct {v7, v6, v11, v12, v0}, Lcom/samsung/android/security/keystore/AttestParameterSpec;-><init>([BZZLandroid/security/keystore/KeyGenParameterSpec;)V
- 
-     invoke-virtual {v3, v7}, Lcom/samsung/android/security/keystore/AttestationUtils;->generateKeyPair(Lcom/samsung/android/security/keystore/AttestParameterSpec;)Ljava/security/KeyPair;
-@@ -6679,20 +6710,20 @@
- 
-     if-eqz v3, :cond_3f
- 
--    invoke-static/range {v20 .. v20}, Lcom/samsung/android/security/keystore/AttestationUtils;->getCertificateChain(Ljava/lang/String;)[Ljava/security/cert/Certificate;
-+    invoke-static/range {p2 .. p2}, Lcom/samsung/android/security/keystore/AttestationUtils;->getCertificateChain(Ljava/lang/String;)[Ljava/security/cert/Certificate;
- 
-     move-result-object v0
- 
-     if-eqz v0, :cond_3f
- 
--    invoke-static/range {v20 .. v20}, Lcom/samsung/android/security/keystore/AttestationUtils;->deleteKey(Ljava/lang/String;)V
-+    invoke-static/range {p2 .. p2}, Lcom/samsung/android/security/keystore/AttestationUtils;->deleteKey(Ljava/lang/String;)V
- 
--    goto :goto_2c
-+    goto :goto_2d
- 
--    :catch_1
-+    :catch_2
-     move-exception v0
- 
--    goto :goto_29
-+    goto :goto_2a
- 
-     :cond_3f
-     const-string/jumbo v0, "UserManagerService"
-@@ -6700,11 +6731,11 @@
-     const-string v3, "Failed in device integrity check"
- 
-     invoke-static {v0, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
--    :try_end_19
--    .catch Ljava/lang/Exception; {:try_start_19 .. :try_end_19} :catch_1
--    .catchall {:try_start_19 .. :try_end_19} :catchall_5
-+    :try_end_1b
-+    .catch Ljava/lang/Exception; {:try_start_1b .. :try_end_1b} :catch_2
-+    .catchall {:try_start_1b .. :try_end_1b} :catchall_5
- 
--    if-eqz p2, :cond_40
-+    if-eqz v28, :cond_40
- 
-     invoke-virtual {v1, v15}, Lcom/android/server/pm/UserManagerService;->cleanUpMaintenanceModeUserDebris(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
-@@ -6713,13 +6744,13 @@
- 
-     return-object p1
- 
--    :catch_2
-+    :catch_3
-     move-exception v0
- 
--    move/from16 v21, v12
-+    move/from16 v20, v12
- 
--    :goto_29
--    :try_start_1a
-+    :goto_2a
-+    :try_start_1c
-     const-string/jumbo v3, "UserManagerService"
- 
-     const-string v6, "Device integrity status is abnormal."
-@@ -6758,17 +6789,17 @@
- 
-     const/4 v0, 0x1
- 
--    goto :goto_2a
-+    goto :goto_2b
- 
-     :cond_41
-     const/4 v0, 0x0
- 
--    :goto_2a
-+    :goto_2b
-     const-string/jumbo v3, "UserManagerService"
- 
-     new-instance v6, Ljava/lang/StringBuilder;
- 
--    move-object/from16 v7, v28
-+    move-object/from16 v7, v29
- 
-     invoke-direct {v6, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
- 
-@@ -6780,12 +6811,12 @@
- 
-     invoke-static {v3, v6}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
- 
--    goto :goto_2b
-+    goto :goto_2c
- 
-     :cond_42
-     const/4 v0, 0x0
- 
--    :goto_2b
-+    :goto_2c
-     if-eqz v0, :cond_43
- 
-     const-string/jumbo v0, "UserManagerService"
-@@ -6793,13 +6824,13 @@
-     const-string v3, "Device integrity status is abnormal. But, EM Token is allowed. Continue - "
- 
-     invoke-static {v0, v3}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
--    :try_end_1a
--    .catchall {:try_start_1a .. :try_end_1a} :catchall_5
-+    :try_end_1c
-+    .catchall {:try_start_1c .. :try_end_1c} :catchall_5
- 
--    goto :goto_2c
-+    goto :goto_2d
- 
-     :cond_43
--    if-eqz p2, :cond_44
-+    if-eqz v28, :cond_44
- 
-     invoke-virtual {v1, v15}, Lcom/android/server/pm/UserManagerService;->cleanUpMaintenanceModeUserDebris(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
-@@ -6809,24 +6840,24 @@
-     return-object p1
- 
-     :cond_45
--    move/from16 v21, v12
-+    move/from16 v20, v12
- 
--    :goto_2c
-+    :goto_2d
-     if-eqz v40, :cond_46
- 
-     if-nez v14, :cond_46
- 
--    :try_start_1b
-+    :try_start_1d
-     iget-object v0, v1, Lcom/android/server/pm/UserManagerService;->sPersonaManager:Lcom/android/server/pm/PersonaManagerService;
- 
-     invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
- 
-     invoke-static {v9}, Lcom/android/server/pm/PersonaManagerService;->clearStorageForUser(I)V
--    :try_end_1b
--    .catchall {:try_start_1b .. :try_end_1b} :catchall_5
-+    :try_end_1d
-+    .catchall {:try_start_1d .. :try_end_1d} :catchall_5
- 
-     :cond_46
--    :try_start_1c
-+    :try_start_1e
-     const-string/jumbo v0, "createUserStorageKeys"
- 
-     move-object/from16 v3, p7
-@@ -6862,17 +6893,17 @@
-     invoke-virtual {v0, v11, v13}, Lcom/android/server/pm/UserDataPreparer;->prepareUserData(ILandroid/content/pm/UserInfo;)V
- 
-     invoke-virtual {v3}, Landroid/util/TimingsTraceLog;->traceEnd()V
--    :try_end_1c
--    .catchall {:try_start_1c .. :try_end_1c} :catchall_9
-+    :try_end_1e
-+    .catchall {:try_start_1e .. :try_end_1e} :catchall_9
- 
--    if-eqz v30, :cond_4a
-+    if-eqz v31, :cond_4a
- 
--    if-nez v32, :cond_47
-+    if-nez v33, :cond_47
- 
--    if-eqz v33, :cond_4a
-+    if-eqz v34, :cond_4a
- 
-     :cond_47
--    :try_start_1d
-+    :try_start_1f
-     const-string/jumbo v0, "UserManagerService"
- 
-     new-instance v6, Ljava/lang/StringBuilder;
-@@ -6906,10 +6937,10 @@
-     const-string v2, "DualDAR Setup failed during workspace creation"
- 
-     invoke-static {v0, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
--    :try_end_1d
--    .catchall {:try_start_1d .. :try_end_1d} :catchall_5
-+    :try_end_1f
-+    .catchall {:try_start_1f .. :try_end_1f} :catchall_5
- 
--    if-eqz p2, :cond_48
-+    if-eqz v28, :cond_48
- 
-     invoke-virtual {v1, v15}, Lcom/android/server/pm/UserManagerService;->cleanUpMaintenanceModeUserDebris(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
-@@ -6919,7 +6950,7 @@
-     return-object p1
- 
-     :cond_49
--    :try_start_1e
-+    :try_start_20
-     sget-object v0, Lcom/samsung/android/knox/dar/ddar/fsm/Event;->DDAR_WORKSPACE_CREATED:Lcom/samsung/android/knox/dar/ddar/fsm/Event;
- 
-     invoke-static {v9, v0}, Lcom/samsung/android/knox/dar/ddar/fsm/StateMachine;->processEvent(ILcom/samsung/android/knox/dar/ddar/fsm/Event;)Z
-@@ -6927,11 +6958,11 @@
-     iget-object v0, v1, Lcom/android/server/pm/UserManagerService;->mLocalService:Lcom/android/server/pm/UserManagerService$LocalService;
- 
-     invoke-virtual {v0, v9, v10}, Lcom/android/server/pm/UserManagerService$LocalService;->setDualDarInfo(II)Z
--    :try_end_1e
--    .catchall {:try_start_1e .. :try_end_1e} :catchall_5
-+    :try_end_20
-+    .catchall {:try_start_20 .. :try_end_20} :catchall_5
- 
-     :cond_4a
--    :try_start_1f
-+    :try_start_21
-     const-string v0, "LSS.createNewUser"
- 
-     invoke-virtual {v3, v0}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
-@@ -6965,50 +6996,50 @@
-     new-instance v0, Landroid/os/Bundle;
- 
-     invoke-direct {v0}, Landroid/os/Bundle;-><init>()V
--    :try_end_1f
--    .catchall {:try_start_1f .. :try_end_1f} :catchall_9
-+    :try_end_21
-+    .catchall {:try_start_21 .. :try_end_21} :catchall_9
- 
--    if-eqz v21, :cond_4b
-+    if-eqz v20, :cond_4b
- 
--    :try_start_20
-+    :try_start_22
-     iget-object v4, v1, Lcom/android/server/pm/UserManagerService;->mGuestRestrictions:Landroid/os/Bundle;
- 
-     monitor-enter v4
--    :try_end_20
--    .catchall {:try_start_20 .. :try_end_20} :catchall_5
-+    :try_end_22
-+    .catchall {:try_start_22 .. :try_end_22} :catchall_5
- 
--    :try_start_21
-+    :try_start_23
-     iget-object v6, v1, Lcom/android/server/pm/UserManagerService;->mGuestRestrictions:Landroid/os/Bundle;
- 
-     invoke-virtual {v0, v6}, Landroid/os/Bundle;->putAll(Landroid/os/Bundle;)V
- 
-     monitor-exit v4
- 
--    goto :goto_2d
-+    goto :goto_2e
- 
-     :catchall_6
-     move-exception v0
- 
-     monitor-exit v4
--    :try_end_21
--    .catchall {:try_start_21 .. :try_end_21} :catchall_6
-+    :try_end_23
-+    .catchall {:try_start_23 .. :try_end_23} :catchall_6
- 
--    :try_start_22
-+    :try_start_24
-     throw v0
--    :try_end_22
--    .catchall {:try_start_22 .. :try_end_22} :catchall_5
-+    :try_end_24
-+    .catchall {:try_start_24 .. :try_end_24} :catchall_5
- 
-     :cond_4b
--    :try_start_23
-+    :try_start_25
-     iget-object v4, v8, Lcom/android/server/pm/UserTypeDetails;->mDefaultRestrictions:Landroid/os/Bundle;
- 
-     invoke-static {v0, v4}, Lcom/android/server/pm/UserRestrictionsUtils;->merge(Landroid/os/Bundle;Landroid/os/Bundle;)V
--    :try_end_23
--    .catchall {:try_start_23 .. :try_end_23} :catchall_9
-+    :try_end_25
-+    .catchall {:try_start_25 .. :try_end_25} :catchall_9
- 
--    if-eqz v31, :cond_4c
-+    if-eqz v32, :cond_4c
- 
--    :try_start_24
-+    :try_start_26
-     const-string/jumbo v4, "no_outgoing_calls"
- 
-     invoke-virtual {v0, v4}, Landroid/os/Bundle;->remove(Ljava/lang/String;)V
-@@ -7016,51 +7047,51 @@
-     const-string/jumbo v4, "no_sms"
- 
-     invoke-virtual {v0, v4}, Landroid/os/Bundle;->remove(Ljava/lang/String;)V
--    :try_end_24
--    .catchall {:try_start_24 .. :try_end_24} :catchall_5
-+    :try_end_26
-+    .catchall {:try_start_26 .. :try_end_26} :catchall_5
- 
-     :cond_4c
--    :goto_2d
--    :try_start_25
-+    :goto_2e
-+    :try_start_27
-     iget-object v4, v1, Lcom/android/server/pm/UserManagerService;->mRestrictionsLock:Ljava/lang/Object;
- 
-     monitor-enter v4
--    :try_end_25
--    .catchall {:try_start_25 .. :try_end_25} :catchall_9
-+    :try_end_27
-+    .catchall {:try_start_27 .. :try_end_27} :catchall_9
- 
--    :try_start_26
-+    :try_start_28
-     iget-object v6, v1, Lcom/android/server/pm/UserManagerService;->mBaseUserRestrictions:Lcom/android/server/pm/RestrictionsSet;
- 
-     invoke-virtual {v6, v9, v0}, Lcom/android/server/pm/RestrictionsSet;->updateRestrictions(ILandroid/os/Bundle;)Z
- 
-     monitor-exit v4
--    :try_end_26
--    .catchall {:try_start_26 .. :try_end_26} :catchall_c
-+    :try_end_28
-+    .catchall {:try_start_28 .. :try_end_28} :catchall_c
- 
-     const/4 v12, 0x0
- 
--    :try_start_27
-+    :try_start_29
-     iput-boolean v12, v13, Landroid/content/pm/UserInfo;->partial:Z
--    :try_end_27
--    .catchall {:try_start_27 .. :try_end_27} :catchall_8
-+    :try_end_29
-+    .catchall {:try_start_29 .. :try_end_29} :catchall_8
- 
--    :try_start_28
-+    :try_start_2a
-     invoke-static {}, Landroid/os/UserManager;->invalidateCacheOnUserListChange()V
- 
-     iget-object v4, v1, Lcom/android/server/pm/UserManagerService;->mPackagesLock:Ljava/lang/Object;
- 
-     monitor-enter v4
--    :try_end_28
--    .catchall {:try_start_28 .. :try_end_28} :catchall_9
-+    :try_end_2a
-+    .catchall {:try_start_2a .. :try_end_2a} :catchall_9
- 
--    :try_start_29
-+    :try_start_2b
-     invoke-virtual {v1, v15}, Lcom/android/server/pm/UserManagerService;->writeUserLP(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
-     monitor-exit v4
--    :try_end_29
--    .catchall {:try_start_29 .. :try_end_29} :catchall_a
-+    :try_end_2b
-+    .catchall {:try_start_2b .. :try_end_2b} :catchall_a
- 
--    :try_start_2a
-+    :try_start_2c
-     invoke-virtual {v1}, Lcom/android/server/pm/UserManagerService;->updateUserIds()V
- 
-     new-instance v4, Ljava/lang/StringBuilder;
-@@ -7078,12 +7109,12 @@
-     invoke-virtual {v3, v4}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
- 
-     iget-object v4, v1, Lcom/android/server/pm/UserManagerService;->mPm:Lcom/android/server/pm/PackageManagerService;
--    :try_end_2a
--    .catchall {:try_start_2a .. :try_end_2a} :catchall_9
-+    :try_end_2c
-+    .catchall {:try_start_2c .. :try_end_2c} :catchall_9
- 
-     const/4 v12, 0x0
- 
--    :try_start_2b
-+    :try_start_2d
-     invoke-virtual {v4, v9, v12}, Lcom/android/server/pm/PackageManagerService;->onNewUserCreated(IZ)V
- 
-     invoke-virtual {v3}, Landroid/util/TimingsTraceLog;->traceEnd()V
-@@ -7091,12 +7122,12 @@
-     invoke-virtual {v1, v8, v9}, Lcom/android/server/pm/UserManagerService;->applyDefaultUserSettings(Lcom/android/server/pm/UserTypeDetails;I)V
- 
-     invoke-virtual {v1, v9, v8, v0, v2}, Lcom/android/server/pm/UserManagerService;->setDefaultCrossProfileIntentFilters(ILcom/android/server/pm/UserTypeDetails;Landroid/os/Bundle;I)V
--    :try_end_2b
--    .catchall {:try_start_2b .. :try_end_2b} :catchall_8
-+    :try_end_2d
-+    .catchall {:try_start_2d .. :try_end_2d} :catchall_8
- 
-     if-eqz v14, :cond_4d
- 
--    :try_start_2c
-+    :try_start_2e
-     const-string/jumbo v0, "UserManagerService"
- 
-     new-instance v2, Ljava/lang/StringBuilder;
-@@ -7120,31 +7151,30 @@
-     invoke-static {}, Landroid/app/ActivityManager;->getService()Landroid/app/IActivityManager;
- 
-     move-result-object v0
--    :try_end_2c
--    .catchall {:try_start_2c .. :try_end_2c} :catchall_7
-+    :try_end_2e
-+    .catchall {:try_start_2e .. :try_end_2e} :catchall_7
- 
--    :try_start_2d
-+    :try_start_2f
-     invoke-interface {v0, v9}, Landroid/app/IActivityManager;->startUserInBackground(I)Z
--    :try_end_2d
--    .catch Landroid/os/RemoteException; {:try_start_2d .. :try_end_2d} :catch_3
--    .catchall {:try_start_2d .. :try_end_2d} :catchall_7
-+    :try_end_2f
-+    .catch Landroid/os/RemoteException; {:try_start_2f .. :try_end_2f} :catch_4
-+    .catchall {:try_start_2f .. :try_end_2f} :catchall_7
- 
-     goto :goto_2f
- 
-     :catchall_7
-     move-exception v0
- 
--    move/from16 v4, p2
--
--    :goto_2e
-     move-object v9, v15
- 
-+    move/from16 v4, v28
-+
-     goto/16 :goto_36
- 
--    :catch_3
-+    :catch_4
-     move-exception v0
- 
--    :try_start_2e
-+    :try_start_30
-     const-string/jumbo v2, "UserManagerService"
- 
-     new-instance v3, Ljava/lang/StringBuilder;
-@@ -7167,12 +7197,12 @@
-     invoke-virtual {v1, v13, v5}, Lcom/android/server/pm/UserManagerService;->dispatchUserAdded(Landroid/content/pm/UserInfo;Ljava/lang/Object;)V
- 
-     :goto_2f
--    if-nez v30, :cond_4e
-+    if-nez v31, :cond_4e
- 
--    if-eqz p3, :cond_52
-+    if-eqz p3, :cond_50
- 
-     :cond_4e
--    if-nez v38, :cond_52
-+    if-nez v38, :cond_50
- 
-     if-eqz v19, :cond_4f
- 
-@@ -7203,52 +7233,18 @@
+@@ -7165,38 +7196,6 @@
      invoke-static {v0, v2}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
  
-     :cond_4f
--    if-eqz v35, :cond_51
+     :cond_4d
+-    if-eqz v30, :cond_4f
 -
 -    iget-object v0, v1, Lcom/android/server/pm/UserManagerService;->mSdpManager:Lcom/android/server/knox/dar/sdp/SdpManagerImpl;
 -
--    if-nez v0, :cond_50
+-    if-nez v0, :cond_4e
 -
 -    const-string/jumbo v0, "dar"
 -
@@ -55999,262 +54240,28 @@ index 7d89dd640..999613d9f 100644
 -
 -    check-cast v0, Lcom/android/server/knox/dar/DarManagerService;
 -
--    if-eqz v0, :cond_50
+-    if-eqz v0, :cond_4e
 -
 -    iget-object v0, v0, Lcom/android/server/knox/dar/DarManagerService;->mSdpManagerImpl:Lcom/android/server/knox/dar/sdp/SdpManagerImpl;
 -
 -    iput-object v0, v1, Lcom/android/server/pm/UserManagerService;->mSdpManager:Lcom/android/server/knox/dar/sdp/SdpManagerImpl;
 -
--    :cond_50
+-    :cond_4e
 -    iget-object v0, v1, Lcom/android/server/pm/UserManagerService;->mSdpManager:Lcom/android/server/knox/dar/sdp/SdpManagerImpl;
 -
 -    invoke-static {v0}, Ljava/util/Optional;->ofNullable(Ljava/lang/Object;)Ljava/util/Optional;
 -
 -    move-result-object v0
 -
--    new-instance v2, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;
+-    new-instance v2, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;
 -
--    invoke-direct {v2, v9}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;-><init>(I)V
+-    invoke-direct {v2, v9}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;-><init>(I)V
 -
 -    invoke-virtual {v0, v2}, Ljava/util/Optional;->ifPresent(Ljava/util/function/Consumer;)V
--
--    :cond_51
+ 
+     :cond_4f
      iget-object v0, v1, Lcom/android/server/pm/UserManagerService;->sPersonaManager:Lcom/android/server/pm/PersonaManagerService;
- 
-     invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
- 
-     invoke-static {v13}, Lcom/android/server/pm/PersonaManagerService;->onNewUserCreated(Landroid/content/pm/UserInfo;)V
--    :try_end_2e
--    .catchall {:try_start_2e .. :try_end_2e} :catchall_7
-+    :try_end_30
-+    .catchall {:try_start_30 .. :try_end_30} :catchall_7
- 
--    :cond_52
--    if-eqz p2, :cond_54
-+    :cond_50
-+    if-eqz v28, :cond_52
- 
--    if-eqz p2, :cond_53
-+    if-eqz v28, :cond_51
- 
-     iget-object v0, v1, Lcom/android/server/pm/UserManagerService;->mPm:Lcom/android/server/pm/PackageManagerService;
- 
-@@ -7262,10 +7258,10 @@
- 
-     goto :goto_30
- 
--    :cond_53
-+    :cond_51
-     invoke-virtual {v1, v15}, Lcom/android/server/pm/UserManagerService;->cleanUpMaintenanceModeUserDebris(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
--    :cond_54
-+    :cond_52
-     :goto_30
-     invoke-static/range {v36 .. v37}, Landroid/os/Binder;->restoreCallingIdentity(J)V
- 
-@@ -7277,7 +7273,9 @@
-     :goto_31
-     move v4, v12
- 
--    goto/16 :goto_2e
-+    move-object v9, v15
-+
-+    goto :goto_36
- 
-     :catchall_9
-     move-exception v0
-@@ -7292,15 +7290,15 @@
-     const/4 v12, 0x0
- 
-     :goto_32
--    :try_start_2f
-+    :try_start_31
-     monitor-exit v4
--    :try_end_2f
--    .catchall {:try_start_2f .. :try_end_2f} :catchall_b
-+    :try_end_31
-+    .catchall {:try_start_31 .. :try_end_31} :catchall_b
- 
--    :try_start_30
-+    :try_start_32
-     throw v0
--    :try_end_30
--    .catchall {:try_start_30 .. :try_end_30} :catchall_8
-+    :try_end_32
-+    .catchall {:try_start_32 .. :try_end_32} :catchall_8
- 
-     :catchall_b
-     move-exception v0
-@@ -7313,15 +7311,15 @@
-     const/4 v12, 0x0
- 
-     :goto_33
--    :try_start_31
-+    :try_start_33
-     monitor-exit v4
--    :try_end_31
--    .catchall {:try_start_31 .. :try_end_31} :catchall_d
-+    :try_end_33
-+    .catchall {:try_start_33 .. :try_end_33} :catchall_d
- 
--    :try_start_32
-+    :try_start_34
-     throw v0
--    :try_end_32
--    .catchall {:try_start_32 .. :try_end_32} :catchall_8
-+    :try_end_34
-+    .catchall {:try_start_34 .. :try_end_34} :catchall_8
- 
-     :catchall_d
-     move-exception v0
-@@ -7354,12 +7352,12 @@
-     const/4 v9, 0x0
- 
-     :goto_34
--    :try_start_33
-+    :try_start_35
-     monitor-exit v11
--    :try_end_33
--    .catchall {:try_start_33 .. :try_end_33} :catchall_12
-+    :try_end_35
-+    .catchall {:try_start_35 .. :try_end_35} :catchall_12
- 
--    :try_start_34
-+    :try_start_36
-     throw v0
- 
-     :catchall_11
-@@ -7381,13 +7379,13 @@
- 
-     :goto_35
-     monitor-exit v7
--    :try_end_34
--    .catchall {:try_start_34 .. :try_end_34} :catchall_11
-+    :try_end_36
-+    .catchall {:try_start_36 .. :try_end_36} :catchall_11
- 
--    :try_start_35
-+    :try_start_37
-     throw v0
--    :try_end_35
--    .catchall {:try_start_35 .. :try_end_35} :catchall_14
-+    :try_end_37
-+    .catchall {:try_start_37 .. :try_end_37} :catchall_14
- 
-     :catchall_14
-     move-exception v0
-@@ -7406,9 +7404,9 @@
-     const/4 v9, 0x0
- 
-     :goto_36
--    if-eqz p2, :cond_56
-+    if-eqz v28, :cond_54
- 
--    if-eqz v4, :cond_55
-+    if-eqz v4, :cond_53
- 
-     iget-object v1, v1, Lcom/android/server/pm/UserManagerService;->mPm:Lcom/android/server/pm/PackageManagerService;
- 
-@@ -7422,16 +7420,16 @@
- 
-     goto :goto_37
- 
--    :cond_55
-+    :cond_53
-     invoke-virtual {v1, v9}, Lcom/android/server/pm/UserManagerService;->cleanUpMaintenanceModeUserDebris(Lcom/android/server/pm/UserManagerService$UserData;)V
- 
--    :cond_56
-+    :cond_54
-     :goto_37
-     invoke-static/range {v36 .. v37}, Landroid/os/Binder;->restoreCallingIdentity(J)V
- 
-     throw v0
- 
--    :cond_57
-+    :cond_55
-     const-string v0, "Cannot add user. Not enough space on disk."
- 
-     const/4 v1, 0x5
-@@ -7445,22 +7443,22 @@
-     :catchall_16
-     move-exception v0
- 
--    :try_start_36
-+    :try_start_38
-     monitor-exit v3
--    :try_end_36
--    .catchall {:try_start_36 .. :try_end_36} :catchall_16
-+    :try_end_38
-+    .catchall {:try_start_38 .. :try_end_38} :catchall_16
- 
-     throw v0
- 
-     :goto_38
--    :try_start_37
-+    :try_start_39
-     monitor-exit v10
--    :try_end_37
--    .catchall {:try_start_37 .. :try_end_37} :catchall_0
-+    :try_end_39
-+    .catchall {:try_start_39 .. :try_end_39} :catchall_0
- 
-     throw v0
- 
--    :cond_58
-+    :cond_56
-     move-object v4, v9
- 
-     new-instance v0, Ljava/lang/StringBuilder;
-@@ -7479,15 +7477,15 @@
- 
-     move-result-object v0
- 
--    const/16 v1, 0x8
-+    const/16 v11, 0x8
- 
--    invoke-static {v1, v0}, Lcom/android/server/pm/UserManagerService;->throwCheckedUserOperationException(ILjava/lang/String;)V
-+    invoke-static {v11, v0}, Lcom/android/server/pm/UserManagerService;->throwCheckedUserOperationException(ILjava/lang/String;)V
- 
-     const/4 v2, 0x0
- 
-     throw v2
- 
--    :cond_59
-+    :cond_57
-     move-object/from16 v2, p1
- 
-     new-instance v1, Ljava/lang/StringBuilder;
-@@ -7516,7 +7514,7 @@
- 
-     throw v2
- 
--    :cond_5a
-+    :cond_58
-     move-object v4, v9
- 
-     new-instance v1, Ljava/lang/StringBuilder;
-@@ -7553,7 +7551,7 @@
- 
-     throw v2
- 
--    :cond_5b
-+    :cond_59
-     move-object/from16 v2, p1
- 
-     const/4 v11, 0x1
-@@ -14137,9 +14135,9 @@
- 
-     new-instance v0, Lcom/android/server/pm/ResilientAtomicFile;
- 
--    new-instance v6, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;
-+    new-instance v6, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;
- 
--    invoke-direct {v6, p0, p1}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;-><init>(Lcom/android/server/pm/UserManagerService;I)V
-+    invoke-direct {v6, p0, p1}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;-><init>(Lcom/android/server/pm/UserManagerService;I)V
- 
-     const/16 v4, 0x1f9
- 
-@@ -16536,49 +16534,6 @@
+@@ -16496,49 +16495,6 @@
      throw p0
  .end method
  
@@ -56304,7 +54311,7 @@ index 7d89dd640..999613d9f 100644
  .method public final isForegroundUserAdmin()Z
      .locals 4
  
-@@ -18752,6 +18707,195 @@
+@@ -18712,6 +18668,195 @@
      return-void
  .end method
  
@@ -56500,7 +54507,7 @@ index 7d89dd640..999613d9f 100644
  .method public final onShellCommand(Ljava/io/FileDescriptor;Ljava/io/FileDescriptor;Ljava/io/FileDescriptor;[Ljava/lang/String;Landroid/os/ShellCallback;Landroid/os/ResultReceiver;)V
      .locals 8
  
-@@ -20861,64 +21005,6 @@
+@@ -20823,64 +20968,6 @@
      return-void
  .end method
  
@@ -56565,76 +54572,7 @@ index 7d89dd640..999613d9f 100644
  .method public final removeUser(I)Z
      .locals 6
  
-@@ -24668,11 +24754,11 @@
-     :goto_0
-     if-nez p1, :cond_3
- 
--    new-instance p1, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;
-+    new-instance p1, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;
- 
--    invoke-direct {p1, p0}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;-><init>(Lcom/android/server/pm/UserManagerService;)V
-+    invoke-direct {p1, p0}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;-><init>(Lcom/android/server/pm/UserManagerService;)V
- 
--    iput-object p1, p0, Lcom/android/server/pm/UserManagerService;->mKeyguardLockedStateListener:Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;
-+    iput-object p1, p0, Lcom/android/server/pm/UserManagerService;->mKeyguardLockedStateListener:Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;
- 
-     :try_start_0
-     iget-object p1, p0, Lcom/android/server/pm/UserManagerService;->mContext:Landroid/content/Context;
-@@ -24695,7 +24781,7 @@
- 
-     invoke-direct {v0, v1}, Landroid/os/HandlerExecutor;-><init>(Landroid/os/Handler;)V
- 
--    iget-object p0, p0, Lcom/android/server/pm/UserManagerService;->mKeyguardLockedStateListener:Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;
-+    iget-object p0, p0, Lcom/android/server/pm/UserManagerService;->mKeyguardLockedStateListener:Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;
- 
-     invoke-virtual {p1, v0, p0}, Landroid/app/KeyguardManager;->addKeyguardLockedStateListener(Ljava/util/concurrent/Executor;Landroid/app/KeyguardManager$KeyguardLockedStateListener;)V
-     :try_end_0
-@@ -24728,7 +24814,7 @@
- 
-     invoke-static {v2, v0}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
- 
--    iget-object p0, p0, Lcom/android/server/pm/UserManagerService;->mKeyguardLockedStateListener:Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda4;
-+    iget-object p0, p0, Lcom/android/server/pm/UserManagerService;->mKeyguardLockedStateListener:Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;
- 
-     invoke-virtual {p1, p0}, Landroid/app/KeyguardManager;->removeKeyguardLockedStateListener(Landroid/app/KeyguardManager$KeyguardLockedStateListener;)V
-     :try_end_1
-@@ -25137,7 +25223,7 @@
- 
-     iget-object v0, p0, Lcom/android/server/pm/UserManagerService;->mInternalExecutor:Ljava/util/concurrent/ThreadPoolExecutor;
- 
--    new-instance v1, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;
-+    new-instance v1, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;
- 
-     move-object v2, p0
- 
-@@ -25149,7 +25235,7 @@
- 
-     move-object v6, p4
- 
--    invoke-direct/range {v1 .. v6}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda6;-><init>(Lcom/android/server/pm/UserManagerService;IZLandroid/content/IntentSender;Ljava/lang/String;)V
-+    invoke-direct/range {v1 .. v6}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda5;-><init>(Lcom/android/server/pm/UserManagerService;IZLandroid/content/IntentSender;Ljava/lang/String;)V
- 
-     invoke-virtual {v0, v1}, Ljava/util/concurrent/ThreadPoolExecutor;->execute(Ljava/lang/Runnable;)V
- 
-@@ -26388,7 +26474,7 @@
- 
-     iget-object p0, p0, Lcom/android/server/pm/UserManagerService;->mHandler:Lcom/android/server/pm/UserManagerService$MainHandler;
- 
--    new-instance v2, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;
-+    new-instance v2, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;
- 
-     move-object v3, p1
- 
-@@ -26396,7 +26482,7 @@
- 
-     move v4, p3
- 
--    invoke-direct/range {v2 .. v7}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda3;-><init>(Ljava/lang/String;IZILjava/lang/String;)V
-+    invoke-direct/range {v2 .. v7}, Lcom/android/server/pm/UserManagerService$$ExternalSyntheticLambda2;-><init>(Ljava/lang/String;IZILjava/lang/String;)V
- 
-     invoke-virtual {p0, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
- 
-@@ -26749,9 +26835,9 @@
+@@ -26711,9 +26798,9 @@
  
      invoke-direct {v0, p1, p2}, Landroid/accounts/Account;-><init>(Ljava/lang/String;Ljava/lang/String;)V
  
@@ -56647,7 +54585,7 @@ index 7d89dd640..999613d9f 100644
      invoke-static {v1}, Landroid/os/Binder;->withCleanCallingIdentity(Lcom/android/internal/util/FunctionalUtils$ThrowingSupplier;)Ljava/lang/Object;
  
 diff --git a/smali_classes2/com/android/server/trust/TrustAgentWrapper$3.smali b/smali_classes2/com/android/server/trust/TrustAgentWrapper$3.smali
-index 4867d4b78..a1b7c595a 100644
+index 4867d4b7..a1b7c595 100644
 --- a/smali_classes2/com/android/server/trust/TrustAgentWrapper$3.smali
 +++ b/smali_classes2/com/android/server/trust/TrustAgentWrapper$3.smali
 @@ -291,9 +291,9 @@
@@ -56663,7 +54601,7 @@ index 4867d4b78..a1b7c595a 100644
      invoke-virtual {v3, v0, v1, v4}, Lcom/android/internal/widget/LockPatternUtils;->addEscrowToken([BILcom/android/internal/widget/LockPatternUtils$EscrowTokenStateChangeCallback;)J
  
 diff --git a/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda0.smali b/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda0.smali
-index 0da0623a5..78e0f5058 100644
+index 0da0623a..78e0f505 100644
 --- a/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda0.smali
 +++ b/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda0.smali
 @@ -3,22 +3,18 @@
@@ -56738,7 +54676,7 @@ index 0da0623a5..78e0f5058 100644
      .end packed-switch
  .end method
 diff --git a/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda1.smali b/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda1.smali
-index 4d7afb0ab..19fefeff3 100644
+index 4d7afb0a..19fefeff 100644
 --- a/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda1.smali
 +++ b/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda1.smali
 @@ -3,46 +3,85 @@
@@ -56846,7 +54784,7 @@ index 4d7afb0ab..19fefeff3 100644
 +    return-void
  .end method
 diff --git a/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda2.smali b/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda2.smali
-index 30d1b7702..a5229375a 100644
+index 30d1b770..a5229375 100644
 --- a/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda2.smali
 +++ b/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda2.smali
 @@ -3,85 +3,80 @@
@@ -56967,7 +54905,7 @@ index 30d1b7702..a5229375a 100644
  .end method
 diff --git a/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda3.smali b/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda3.smali
 deleted file mode 100644
-index f0f1ec3b6..000000000
+index f0f1ec3b..00000000
 --- a/smali_classes2/com/android/server/trust/TrustManagerService$$ExternalSyntheticLambda3.smali
 +++ /dev/null
 @@ -1,82 +0,0 @@
@@ -57054,7 +54992,7 @@ index f0f1ec3b6..000000000
 -    return-void
 -.end method
 diff --git a/smali_classes2/com/android/server/trust/TrustManagerService$3.smali b/smali_classes2/com/android/server/trust/TrustManagerService$3.smali
-index 3134e7fb0..d17d2f57e 100644
+index 3134e7fb..d17d2f57 100644
 --- a/smali_classes2/com/android/server/trust/TrustManagerService$3.smali
 +++ b/smali_classes2/com/android/server/trust/TrustManagerService$3.smali
 @@ -569,11 +569,11 @@
@@ -57214,7 +55152,7 @@ index 3134e7fb0..d17d2f57e 100644
      invoke-static {v2, v3}, Landroid/os/Binder;->restoreCallingIdentity(J)V
  
 diff --git a/smali_classes2/com/android/server/trust/TrustManagerService.smali b/smali_classes2/com/android/server/trust/TrustManagerService.smali
-index 25a85ea32..b2a3090e3 100644
+index 25a85ea3..b2a3090e 100644
 --- a/smali_classes2/com/android/server/trust/TrustManagerService.smali
 +++ b/smali_classes2/com/android/server/trust/TrustManagerService.smali
 @@ -22,8 +22,6 @@
@@ -57328,7 +55266,7 @@ index 25a85ea32..b2a3090e3 100644
      const-wide/16 v1, 0x0
  
 diff --git a/smali_classes2/com/android/server/wm/ActivityTaskManagerServiceExt$$ExternalSyntheticLambda5.smali b/smali_classes2/com/android/server/wm/ActivityTaskManagerServiceExt$$ExternalSyntheticLambda5.smali
-index 587fd390c..6637e3174 100644
+index 587fd390..6637e317 100644
 --- a/smali_classes2/com/android/server/wm/ActivityTaskManagerServiceExt$$ExternalSyntheticLambda5.smali
 +++ b/smali_classes2/com/android/server/wm/ActivityTaskManagerServiceExt$$ExternalSyntheticLambda5.smali
 @@ -9,112 +9,106 @@
@@ -57498,7 +55436,7 @@ index 587fd390c..6637e3174 100644
      goto :goto_0
  
 diff --git a/smali_classes2/com/android/server/wm/ActivityTaskManagerServiceExt.smali b/smali_classes2/com/android/server/wm/ActivityTaskManagerServiceExt.smali
-index e0bfef375..12b13c854 100644
+index e0bfef37..12b13c85 100644
 --- a/smali_classes2/com/android/server/wm/ActivityTaskManagerServiceExt.smali
 +++ b/smali_classes2/com/android/server/wm/ActivityTaskManagerServiceExt.smali
 @@ -750,8 +750,8 @@
@@ -57642,6 +55580,3 @@ index e0bfef375..12b13c854 100644
      :try_end_4
      .catchall {:try_start_4 .. :try_end_4} :catchall_0
  
--- 
-2.55.0
-
