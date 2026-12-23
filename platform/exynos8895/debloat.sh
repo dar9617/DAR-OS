@@ -6,13 +6,6 @@
 # - DO NOT add the partition name at the start of any entry (eg. "/system/dpolicy_system")
 # - DO NOT add a slash at the start of any entry (eg. "/dpolicy_system")
 
-# AR Emoji
-SYSTEM_DEBLOAT+="
-system/etc/permissions/com.samsung.feature.aremoji_v2.xml
-system/etc/permissions/privapp-permissions-com.samsung.android.aremoji.xml
-system/priv-app/AREmoji
-"
-
 # Single Take
 SYSTEM_DEBLOAT+="
 system/etc/default-permissions/default-permissions-com.samsung.android.singletake.service.xml

@@ -75,11 +75,18 @@ HARDWARE = {
     "Layar dan DeX": ["vendor/lib64/hw/hwcomposer.exynos8895.so", "vendor/lib64/hw/gralloc.exynos8895.so", "vendor/lib64/egl/libGLES_mali.so"],
     "Audio": ["vendor/bin/hw/android.hardware.audio.service", "vendor/lib/hw/audio.primary.universal8895.so"],
     "Kamera": ["vendor/bin/hw/vendor.samsung.hardware.camera.provider@4.0-service", "vendor/lib/hw/camera.universal8895.so"],
-    "Aplikasi kamera": ["system/system/priv-app/*Camera*/*.apk"],
+    "Aplikasi kamera": ["system/system/priv-app/SamsungCamera/SamsungCamera.apk", "system/system/cameradata/camera-feature.xml"],
+    "AR Emoji": ["system/system/priv-app/AREmoji/AREmoji.apk", "system/system/cameradata/aremoji-feature.xml"],
     "Sidik jari": ["vendor/bin/hw/vendor.samsung.hardware.biometrics.fingerprint@3.0-service"],
     "Iris": ["vendor/bin/hw/*iris*"],
     "Baterai dan charger": ["vendor/bin/hw/vendor.samsung.hardware.health-service"],
-    "NFC": ["vendor/bin/hw/sec.android.hardware.nfc@1.2-service"],
+    "NFC": ["vendor/bin/hw/sec.android.hardware.nfc@1.2-service", "vendor/lib64/nfc_nci_sec.so", "vendor/firmware/nfc/sec_s3nrn82_firmware.bin",
+            "system/system/lib64/libnfc_sec_jni.so", "system/system/priv-app/NfcNci/NfcNci.apk"],
+    "Dolby Atmos": ["vendor/lib/soundfx/libswdap.so", "vendor/etc/dolby/dax-default.xml", "system/system/priv-app/SoundAlive*/*.apk"],
+    "Always On Display": ["system/system/priv-app/AODService*/*.apk"],
+    "Edge": ["system/system/system_ext/priv-app/SystemUI/SystemUI.apk", "system/system/priv-app/TaskEdgePanel*/*.apk"],
+    "Samsung DeX": ["system/system/priv-app/KnoxDesktopLauncher/*.apk", "system/system/priv-app/DesktopModeUiService/*.apk",
+                    "system/system/etc/permissions/*desktopmode*.xml"],
     "GPS": ["vendor/bin/hw/gpsd", "vendor/bin/hw/vendor.samsung.hardware.gnss@2.0-service"],
     "Sensor dan getar": ["vendor/bin/hw/android.hardware.sensors@1.0-service", "vendor/bin/hw/vendor.samsung.hardware.vibrator-service"],
 }
@@ -101,6 +108,13 @@ def props(work):
                 for line in open(f, errors="replace"):
                     if re.match(r"[^#]*(dha|lmk|fha|bservice|chimera|heap|zram|ramplus|swap|low_ram|dexopt|dex2oat|nativeblur)[^=]*=", line):
                         print(f"- `{line.strip()}` ({os.path.relpath(f, work)})")
+
+
+def switches(work):
+    print("\n### Sakelar fitur\n")
+    for line in open(os.path.join(work, "system/system/etc/floating_feature.xml"), errors="replace"):
+        if re.search(r"DOLBY|SOUNDALIVE|AOD|EDGE|DEX|DESKTOP|NFC|COCKTAIL|AVATAR|IRIS|BIOAUTH|VENDOR_LIB_INFO|CAMID", line):
+            print(f"- `{line.strip()}`")
 
 
 def main(work, zf, cfg):
@@ -144,6 +158,7 @@ def main(work, zf, cfg):
         print(f"- {size/2**20:.1f} MB `{a}`")
     hardware(work)
     services(work)
+    switches(work)
     props(work)
     return failed
 
