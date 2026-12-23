@@ -1,0 +1,5 @@
+# ART heap for a 4 GB phone, from AOSP phone-xhdpi-4096-dalvik-heap.mk: less idle heap kept per app.
+# heapgrowthlimit stays at the stock 256m, One UI apps are larger than AOSP's.
+dalvik.vm.heapstartsize=8m
+dalvik.vm.heaptargetutilization=0.6
+dalvik.vm.heapmaxfree=16m

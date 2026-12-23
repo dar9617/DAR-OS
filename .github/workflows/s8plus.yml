@@ -2,7 +2,7 @@ name: S8+ test build
 
 on:
   push:
-    branches: ['dev/s8plus']
+    branches: ['main', 'dev/s8plus']
 
 permissions:
   contents: read

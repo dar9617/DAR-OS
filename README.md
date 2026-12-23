@@ -1,3 +1,8 @@
+# S8Lite
+Lighter One UI 8 (Android 16) for the Galaxy S8+ (SM-G955F/FD, `dream2lte`). Work in progress, not tested on a device yet.
+
+Based on [UN1GAGA](https://github.com/nhglong/UN1GAGA) (branch `sixteen-8895`), itself based on [UN1CA](https://github.com/salvogiangri/UN1CA) by Salvo Giangreco. GPL-3.0, like both. The original README follows.
+
 <h1 align="center">
   <img loading="lazy" src="readme-res/banner.png"/>
 </h1>

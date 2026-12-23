@@ -42,6 +42,35 @@ def needed(paths):
     return out
 
 
+ROOTS = {"system": ["system/system"], "vendor": ["vendor"], "product": ["product", "system/system/product"],
+         "system_ext": ["system_ext", "system/system/system_ext"], "odm": ["odm", "vendor/odm"]}
+
+
+def services(work):
+    """List init services whose program is not in the ROM (offline charging, Bluetooth, fingerprint...)."""
+    missing = set()
+    for d, _, names in os.walk(work):
+        for n in names:
+            if n.endswith(".rc") and os.path.isfile(os.path.join(d, n)):
+                for name, exe in re.findall(r"^\s*service\s+(\S+)\s+(/\S+)", open(os.path.join(d, n), errors="replace").read(), re.M):
+                    part, _, rest = exe[1:].partition("/")
+                    if part in ROOTS and not any(os.path.lexists(os.path.join(work, r, rest)) for r in ROOTS[part]):
+                        missing.add(f"- `{name}`: `{exe}` ({n})")
+    print(f"\n### Service tanpa program ({len(missing)})\n")
+    print("\n".join(sorted(missing)))
+
+
+def props(work):
+    print("\n### Setelan memori\n")
+    for d, _, names in os.walk(work):
+        for n in names:
+            if n in ("build.prop", "default.prop"):
+                f = os.path.join(d, n)
+                for line in open(f, errors="replace"):
+                    if re.match(r"[^#]*(dha|lmk|fha|bservice|chimera|heap|zram|ramplus|swap|low_ram|dexopt|dex2oat|nativeblur)[^=]*=", line):
+                        print(f"- `{line.strip()}` ({os.path.relpath(f, work)})")
+
+
 def main(work, zf, cfg):
     limits = dict(re.findall(r'^TARGET_(\w+)_PARTITION_SIZE="?(\d+)"?', open(cfg).read(), re.M))
     failed = False
@@ -81,6 +110,8 @@ def main(work, zf, cfg):
     print(f"\n### Aplikasi bawaan ({len(apps)}, {sum(a[0] for a in apps)/2**20:.0f} MB)\n")
     for size, a in sorted(apps, reverse=True):
         print(f"- {size/2**20:.1f} MB `{a}`")
+    services(work)
+    props(work)
     return failed
 
 
