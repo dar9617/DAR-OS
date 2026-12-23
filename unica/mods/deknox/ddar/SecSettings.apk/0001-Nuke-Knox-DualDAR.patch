@@ -2258,14 +2258,11 @@ index 6ac7c6d..a2aace0 100644
  
      move-result v2
  
--    const/4 v4, 0x1
-+    const/4 v9, 0x1
+     const/4 v4, 0x1
  
--    if-ne v2, v4, :cond_59
-+    if-ne v2, v9, :cond_59
+     if-ne v2, v4, :cond_59
  
--    const-string v3, "unlock_set_two_factor"
-+    const-string v5, "unlock_set_two_factor"
+     const-string v3, "unlock_set_two_factor"
  
      goto :goto_2c
  
@@ -2273,8 +2270,7 @@ index 6ac7c6d..a2aace0 100644
  
      sget-object v1, Lcom/android/settings/password/ScreenLockType;->NONE:Lcom/android/settings/password/ScreenLockType;
  
--    iget-object v3, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
-+    iget-object v5, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
+     iget-object v3, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
  
      goto :goto_2c
  
@@ -2282,18 +2278,15 @@ index 6ac7c6d..a2aace0 100644
  
      if-eqz v1, :cond_5b
  
--    iget-object v3, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
-+    iget-object v5, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
+     iget-object v3, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
  
      goto :goto_2c
  
      :cond_5b
--    const/4 v3, 0x0
-+    const/4 v5, 0x0
+     const/4 v3, 0x0
  
      :goto_2c
--    invoke-virtual {v0, v3}, Lcom/android/settings/core/InstrumentedPreferenceFragment;->findPreference(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
-+    invoke-virtual {v0, v5}, Lcom/android/settings/core/InstrumentedPreferenceFragment;->findPreference(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
+     invoke-virtual {v0, v3}, Lcom/android/settings/core/InstrumentedPreferenceFragment;->findPreference(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
  
      move-result-object v1
  
@@ -2301,11 +2294,9 @@ index 6ac7c6d..a2aace0 100644
  
      move-result-object v2
  
--    const/4 v4, 0x1
-+    const/4 v9, 0x1
+     const/4 v4, 0x1
  
--    invoke-virtual {v2, v4}, Landroid/app/ActionBar;->setDisplayHomeAsUpEnabled(Z)V
-+    invoke-virtual {v2, v9}, Landroid/app/ActionBar;->setDisplayHomeAsUpEnabled(Z)V
+     invoke-virtual {v2, v4}, Landroid/app/ActionBar;->setDisplayHomeAsUpEnabled(Z)V
  
      :cond_72
      :goto_38
