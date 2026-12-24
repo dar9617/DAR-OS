@@ -1,4 +1,4 @@
-"""Fixes for SamsungCamera.apk (r9qxxx, 16.0.00.74), SystemUI.apk and SecureFolder.apk (S901BXXSPGZK3), and surfaceflinger (b0sxxx).
+"""Fixes for SamsungCamera.apk (r9qxxx, 16.0.00.74), SystemUI.apk, services.jar and SecureFolder.apk (S901BXXSPGZK3), and surfaceflinger (b0sxxx).
 
 The spots were found by Eend15 for the Galaxy S9 (Unofficial-Un1ca-9810, GPL-3.0).
 Every pattern has to match the exact number of times, otherwise the build stops.
@@ -83,6 +83,18 @@ PATCHES = {"SamsungCamera.apk": [
     ("AndroidManifest.xml", 2,
      r'<activity (?=[^>]*android:name="com\.android\.systemui\.(?:cover\.CoverHomeActivity|subscreen\.SubHomeActivity)")',
      '<activity android:enabled="false" '),
+    # A loose HDMI adapter takes the monitor away while DeX is starting. SystemUI crashed on the missing screen, now it goes on.
+    ("smali*/com/android/systemui/statusbar/CommandQueue$H.smali", 1,
+     r"(    invoke-interface \{v0, v2\}, Lcom/android/systemui/statusbar/CommandQueue\$Callbacks;->onDisplayAddSystemDecorations\(I\)V\n)"
+     r"(\n    add-int/lit8 v1, v1, 0x1\n\n    goto(?:/\d+)? :\w+\n)",
+     r"    :s8_try\n\1    :s8_try_end\n    .catch Ljava/lang/RuntimeException; {:s8_try .. :s8_try_end} :s8_catch\n\n    :s8_next\2\n    :s8_catch\n"
+     r'    move-exception v0\n\n    const-string v2, "CommandQueue"\n\n    invoke-static {v2, v0}, '
+     r"Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/Throwable;)I\n\n    goto/32 :s8_next\n"),
+], "services.jar": [
+    # The same for the wallpaper of the monitor, there all of Android restarted.
+    ("smali*/com/android/server/wallpaper/WallpaperManagerService$LocalService.smali", 1,
+     r"(\n\.method public final onDisplayAddSystemDecorations\(I\)V\n(?:(?!\n\.end method)[\s\S])*?->getDisplay\(I\)Landroid/view/Display;\n\n    move-result-object v0\n)",
+     r"\1\n    if-nez v0, :s8_display\n\n    monitor-exit v1\n\n    return-void\n\n    :s8_display\n"),
 ], "SecureFolder.apk": [
     # The lock type page asks a service for "DeX on PC", which One UI 8 no longer has. Without the service it crashes.
     ("smali*/com/samsung/knox/settings/securefolder/preference/data/preference/LockTypePreferenceData.smali", 1,
