@@ -1,2 +1,6 @@
 # Disable live blur by default (toggle stays in UN1CA settings)
 persist.sys.unica.nativeblur=false
+
+# Cached apps kept in RAM: One UI falls back to 512 when the vendor does not say. The stock S8+ keeps 16 (+24 empty ones);
+# 32 (+24) because One UI 8 runs more processes than One UI 1.
+ro.slmk.cached_max=32

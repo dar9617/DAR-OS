@@ -1,5 +1,5 @@
-# ART heap for a 4 GB phone, from AOSP phone-xhdpi-4096-dalvik-heap.mk: less idle heap kept per app.
-# heapgrowthlimit stays at the stock 256m, One UI apps are larger than AOSP's.
+# ART heap: the stock S8+ values (G955FXXUCDVG4), less idle heap kept per app than the Galaxy S20 vendor values.
 dalvik.vm.heapstartsize=8m
-dalvik.vm.heaptargetutilization=0.6
-dalvik.vm.heapmaxfree=16m
+dalvik.vm.heaptargetutilization=0.75
+dalvik.vm.heapminfree=2m
+dalvik.vm.heapmaxfree=8m
