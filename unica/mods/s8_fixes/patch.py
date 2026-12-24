@@ -78,6 +78,11 @@ PATCHES = {"SamsungCamera.apk": [
     ("smali*/com/android/systemui/statusbar/notification/interruption/NotificationInterruptStateProviderImpl$1.smali", 1,
      r"(const-string v1, \"heads_up_notifications_enabled\"\n\n    const/4 v2, 0x0\n\n)    invoke-interface \{p1, v1, v2\}",
      r"\1    const/4 v3, 0x1\n\n    invoke-interface {p1, v1, v3}"),
+    # Home screens for the cover of a Flip. DeX asks for a second home screen, finds these too and
+    # then lets the user choose every time a monitor is connected.
+    ("AndroidManifest.xml", 2,
+     r'<activity (?=[^>]*android:name="com\.android\.systemui\.(?:cover\.CoverHomeActivity|subscreen\.SubHomeActivity)")',
+     '<activity android:enabled="false" '),
 ], "SecureFolder.apk": [
     # The lock type page asks a service for "DeX on PC", which One UI 8 no longer has. Without the service it crashes.
     ("smali*/com/samsung/knox/settings/securefolder/preference/data/preference/LockTypePreferenceData.smali", 1,
