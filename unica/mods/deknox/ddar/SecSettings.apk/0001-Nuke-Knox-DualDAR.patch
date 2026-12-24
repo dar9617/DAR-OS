@@ -2254,52 +2254,6 @@ index 6ac7c6d..a2aace0 100644
  
      invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getContext()Landroid/content/Context;
  
-@@ -9573,11 +9462,11 @@
- 
-     move-result v2
- 
-     const/4 v4, 0x1
- 
-     if-ne v2, v4, :cond_59
- 
-     const-string v3, "unlock_set_two_factor"
- 
-     goto :goto_2c
- 
-@@ -9592,7 +9481,7 @@
- 
-     sget-object v1, Lcom/android/settings/password/ScreenLockType;->NONE:Lcom/android/settings/password/ScreenLockType;
- 
-     iget-object v3, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
- 
-     goto :goto_2c
- 
-@@ -9609,15 +9498,15 @@
- 
-     if-eqz v1, :cond_5b
- 
-     iget-object v3, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
- 
-     goto :goto_2c
- 
-     :cond_5b
-     const/4 v3, 0x0
- 
-     :goto_2c
-     invoke-virtual {v0, v3}, Lcom/android/settings/core/InstrumentedPreferenceFragment;->findPreference(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
- 
-     move-result-object v1
- 
-@@ -10218,9 +10107,9 @@
- 
-     move-result-object v2
- 
-     const/4 v4, 0x1
- 
-     invoke-virtual {v2, v4}, Landroid/app/ActionBar;->setDisplayHomeAsUpEnabled(Z)V
- 
-     :cond_72
-     :goto_38
 diff --git a/smali/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali b/smali/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
 index d15205b..8cf3d5f 100644
 --- a/smali/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
