@@ -15,10 +15,19 @@ SET_METADATA "vendor" "lib64/libsecfr_engnew.so" 0 0 644 "u:object_r:vendor_file
 ADD_TO_WORK_DIR "$MODPATH" "vendor" "lib64/libsecfr_engine.so" 0 0 644 "u:object_r:vendor_file:s0"
 python3 "$MODPATH/src/patch.py" "$WORK_DIR/vendor/lib64" || ABORT "The face service could not be adapted"
 
-# Never during start-up: daros_face starts the service once the phone is up, and leaves it off after two starts that went wrong
+# Never during start-up: daros_face starts the service once the phone is up, and leaves it off after three starts that went wrong
 RC="$WORK_DIR/vendor/etc/init/face-default-sec.rc"
 EVAL "sed -i \"s/^    class hal\$/    class hal\n    disabled/\" \"$RC\""
 [ "$(grep -c "^    disabled$" "$RC")" = "1" ] || ABORT "The face service would start by itself"
+cat >> "$RC" <<'EOF'
+
+
+on property:debug.daros.face=1
+    start sec-biometrics-face-aidl
+
+on property:debug.daros.face=0
+    stop sec-biometrics-face-aidl
+EOF
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/init/daros_face.rc" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/bin/daros_face.sh" 0 2000 755 "u:object_r:system_file:s0"
 

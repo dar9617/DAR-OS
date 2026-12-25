@@ -14,6 +14,8 @@ PATCHES = {
         # The S8+ camera lacks a few of Samsung's newer camera settings: go on with the next one instead of giving up
         (0x61338, "60ffff34", "fbffff17"),
         (0x62844, "c0030035", "1f2003d5"),
+        # It does not say how bright a picture is either: go on with 0 (only the One UI 8 engine reads it) instead of aborting
+        (0x45FB0, "205d0036", "1f2003d5"),
     ],
 }
 

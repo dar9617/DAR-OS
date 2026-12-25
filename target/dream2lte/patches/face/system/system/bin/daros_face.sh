@@ -1,20 +1,21 @@
 #!/system/bin/sh
 # Starts face unlock after the phone is up. A start that ends in a restart of the phone, or in a service that keeps
-# crashing, is counted; after two of those face unlock stays off until the next version of the ROM.
-P=persist.sys.daros.face
-S=sec-biometrics-face-aidl
+# crashing, is counted; after three of those face unlock stays off until the next version of the ROM.
+# This label may not start services: init does it when debug.daros.face changes (see customize.sh).
 B=$(getprop ro.unica.timestamp)
-set -- $(getprop $P)
+set -- $(settings get global daros_face)
 [ "$1" = "$B" ] || set -- "$B" 0
-[ "$2" -ge 2 ] && exit 0
-setprop $P "$B $(($2 + 1))"
+[ "$2" -ge 3 ] && exit 0
+settings put global daros_face "$B $(($2 + 1))"
+sleep 3
 sync
-start $S
+F() { pidof vendor.samsung.hardware.biometrics.face-service; }
+setprop debug.daros.face 1
 sleep 5
-PID=$(getprop init.svc_debug_pid.$S)
+P=$(F)
 sleep 85
-if [ "$PID" ] && [ "$PID" = "$(getprop init.svc_debug_pid.$S)" ]; then
-    setprop $P "$B 0"
+if [ "$P" ] && [ "$P" = "$(F)" ]; then
+    settings put global daros_face "$B 0"
 else
-    stop $S
+    setprop debug.daros.face 0
 fi
