@@ -49,5 +49,17 @@ ADD_TO_WORK_DIR "$MODPATH" "system" "system/bin/daros_health.sh" 0 2000 755 "u:o
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/init/daros_speed.rc" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/bin/daros_speed.sh" 0 2000 755 "u:object_r:system_file:s0"
 
+# The gallery's face search never worked here: its model files are not in this phone's vendor. It still kept 213 MB of memory
+# after every photo.
+DELETE_FROM_WORK_DIR "system" "system/priv-app/FaceService"
+
+# GPS: the phone's GPS program asks Android to download where the satellites will be in the next days. The S22 firmware has
+# no address for that, so every start had to listen to the sky first. These are the addresses of the stock phone.
+cat >> "$WORK_DIR/system/system/etc/gps_debug.conf" <<'CONF'
+
+LONGTERM_PSDS_SERVER_1=https://gllto1.glpals.com/4day/v5/latest/lto2.dat
+LONGTERM_PSDS_SERVER_2=https://gllto2.glpals.com/4day/v5/latest/lto2.dat
+CONF
+
 unset STOCK
 unset -f STOCK_FILE
