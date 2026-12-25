@@ -46,6 +46,8 @@ STOCK_FILE "priv-app/HealthService/HealthService.apk" "system" "system/priv-app/
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/permissions/privapp-permissions-com.sec.android.service.health.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/init/daros_health.rc" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/bin/daros_health.sh" 0 2000 755 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/init/daros_speed.rc" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system" "system/bin/daros_speed.sh" 0 2000 755 "u:object_r:system_file:s0"
 
 unset STOCK
 unset -f STOCK_FILE

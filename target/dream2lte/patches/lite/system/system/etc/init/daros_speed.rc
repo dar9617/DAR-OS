@@ -1,0 +1,9 @@
+on property:sys.boot_completed=1 && property:sys.user.0.ce_available=true
+    start daros_speed
+
+service daros_speed /system/bin/sh /system/bin/daros_speed.sh
+    user root
+    group root system shell
+    disabled
+    oneshot
+    seclabel u:r:su:s0

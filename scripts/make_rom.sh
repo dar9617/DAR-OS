@@ -162,6 +162,15 @@ if $BUILD_ROM; then
 
     BUILD_APKS
 
+    # Without this list Android runs the whole framework uncompiled (unica/patches/_debloat removes Samsung's, which does
+    # not fit the patched jars)
+    LOG "- Fitting /system/system/etc/boot-image.prof to the patched framework"
+    python3 "$SRC_DIR/unica/mods/s8_fixes/remap_profile.py" \
+        "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/etc/boot-image.prof" \
+        "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/framework" "$WORK_DIR/system/system/framework" \
+        "$WORK_DIR/system/system/etc/boot-image.prof" || exit 1
+    SET_METADATA "system" "system/etc/boot-image.prof" 0 0 644 "u:object_r:system_file:s0"
+
     echo -n "$(GET_WORK_DIR_HASH)" > "$WORK_DIR/.completed"
 fi
 
