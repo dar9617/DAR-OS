@@ -148,9 +148,12 @@ def heart_rate(work):
 
 
 def boot_blockers(work):
-    """With "enforce" one missing line in a permission list keeps the phone from booting."""
+    """With "enforce" one missing line in a permission list keeps the phone from booting.
+    So does a 32-bit library in lib64: a 32-bit hwcomposer there made the S8+ restart over and over."""
     bad = [os.path.relpath(f, work) for f in glob.glob(os.path.join(work, "**/build.prop"), recursive=True)
            if re.search(r"^ro\.control_privapp_permissions=enforce", open(f, errors="replace").read(), re.M)]
+    bad += [os.path.relpath(p, work) + f" ({bits}-bit)" for part in ("vendor", "system/system") for d, want in (("lib", 32), ("lib64", 64))
+            for p, bits in elf_files(os.path.join(work, part, d)) if bits != want]
     print(f"\n### Penghalang booting\n\n{', '.join(bad) or 'tidak ada'}")
     return bool(bad)
 
