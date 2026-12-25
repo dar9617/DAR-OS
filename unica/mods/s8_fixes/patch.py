@@ -12,12 +12,13 @@ DEVICE = "Lcom/samsung/android/camera/core2/device/"
 ERROR = "Lcom/samsung/android/camera/core2/exception/CamDeviceException$Type;"
 PHOTO = "Lcom/sec/android/app/camera/shootingmode/photo/"
 CORE2 = "smali*/com/samsung/android/camera/core2/"
+CORE2_CLASS = "Lcom/samsung/android/camera/core2/"
 APP = "smali*/com/sec/android/app/camera/"
 
 
-def body(signature, code):
+def body(signature, code, count=1):
     """Replace a whole method: (pattern, replacement) for PATCHES."""
-    return r"(?s)(\n\.method " + re.escape(signature) + r"\n).*?\n\.end method", lambda m: f"{m[1]}    .locals 1\n\n{code}\n.end method"
+    return r"(?s)(\n\.method " + re.escape(signature) + r"\n).*?\n\.end method", lambda m: f"{m[1]}    .locals {count}\n\n{code}\n.end method"
 
 
 def key(old, new):
@@ -28,6 +29,48 @@ def key(old, new):
 def ssm(path, count, old, new):
     """Super slow-mo gets the screens of slow motion, its own ones need the 960 fps sensor of the S9."""
     return (APP + "shootingmode/" + path, count, re.escape("shootingmode/" + old + ";"), "shootingmode/" + new + ";")
+
+
+# key == k0 || key.getName().charAt(0) != 's' ? result.get(key) : null
+MISSING_KEYS = """    const/4 v0, 0x0
+
+    if-eqz p0, :s8_end
+
+    if-eqz p1, :s8_end
+
+    sget-object v1, Lcom/samsung/android/camera/core2/local/vendorkey/SemCaptureResult;->k0:Landroid/hardware/camera2/CaptureResult$Key;
+
+    if-eq v1, p1, :s8_get
+
+    invoke-virtual {p1}, Landroid/hardware/camera2/CaptureResult$Key;->getName()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->charAt(I)C
+
+    move-result v1
+
+    const/16 v2, 0x73
+
+    if-ne v1, v2, :s8_get
+
+    return-object v0
+
+    :s8_get
+    :s8_try
+    invoke-virtual {p0, p1}, Landroid/hardware/camera2/CaptureResult;->get(Landroid/hardware/camera2/CaptureResult$Key;)Ljava/lang/Object;
+
+    move-result-object v0
+    :s8_try_end
+    .catch Ljava/lang/Exception; {:s8_try .. :s8_try_end} :s8_catch
+
+    :s8_end
+    return-object v0
+
+    :s8_catch
+    move-exception p0
+
+    return-object v0"""
 
 
 PATCHES = {"SamsungCamera.apk": [
@@ -55,6 +98,21 @@ PATCHES = {"SamsungCamera.apk": [
         "    return-void")) for i in (0, 1)],
     (APP + "engine/core/CapabilityImpl.smali", 1, *body(
         "public isVideoResolutionSupported(Lcom/sec/android/app/camera/interfaces/Resolution;)Z", "    const/4 v0, 0x1\n\n    return v0")),
+    # The first, partial report of every frame lacks the AE mode and the AF trigger here. The app threw it away and waited 5 seconds
+    # for the focus before each photo. The full report has everything.
+    (CORE2 + "maker/MakerBase.smali", 1, *body("public usePartialCaptureResult()Z", "    const/4 v0, 0x0\n\n    return v0")),
+    # Selfies with beauty: the part that edits the photo was only made for newer drivers, so the photo got lost ("Camera failed").
+    (CORE2 + "maker/ProcessingPhotoMakerBase.smali", 2,
+     r"\n    if-eqz v0, :cond_\w+\n(\n    invoke-static \{\}, " + re.escape(CORE2_CLASS) + r"processor/PictureProcessorManager;->getInstance\(\)"
+     + re.escape(CORE2_CLASS) + r"processor/ProcessorManagerInterface;\n\n    move-result-object v0\n\n    (?:iget-object v2, p0, |const/4 v2, 0x0\n))",
+     r"\1"),
+    # "meteringMode" (k0) is the only Samsung value the driver reports. The app asked for 17 others in every frame, each one an exception
+    # and two lines in the log: a whole CPU core in slow motion.
+    (CORE2 + "local/vendorkey/SemCaptureResult.smali", 1, *body(
+        "public static a(Landroid/hardware/camera2/CaptureResult;Landroid/hardware/camera2/CaptureResult$Key;)Ljava/lang/Object;", MISSING_KEYS, 3)),
+    (CORE2 + "local/vendorkey/SemCaptureRequest.smali", 1,
+     r"(\n\.method public static b\(Landroid/hardware/camera2/CaptureRequest\$Builder;Landroid/hardware/camera2/CaptureRequest\$Key;\)Ljava/lang/Object;\n"
+     r"(?:(?!\n\.end method)[\s\S])*?    move-exception p0\n)", r"\1\n    return-object v0\n"),
     # Panorama needs the horizontal view angle: 2 * atan(5.645 mm / 2 / 4.2 mm) = 67.8 degrees.
     (CORE2 + "CamCapability.smali", 1, *body("public final Q(F)F", "    const v0, 0x4287999a\n\n    return v0")),
     # Food: without the food finder (libFoodDetector) the frame starts in the middle and can be dragged.
