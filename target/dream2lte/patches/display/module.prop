@@ -1,0 +1,4 @@
+id=display
+name=S8+ panel scaler
+author=dar9617
+description=Lets the S8+ panel chip enlarge the 1080x2220 picture, as Samsung's own ROM does, instead of the GPU
