@@ -5,3 +5,11 @@ service vendor.samsung.hardware.hyper-default /vendor/bin/hw/vendor.samsung.hard
 
 on property:init.svc.zygote=restarting
     restart vendor.samsung.hardware.hyper-default
+
+# This service is class hal, so init starts it before the vendor "on boot" hands the CPU limit
+# nodes to system. It then failed to open them and every CPU request from One UI was lost.
+on early-boot
+    chown system system /sys/power/cpufreq_min_limit
+    chown system system /sys/power/cpufreq_max_limit
+    chmod 0664 /sys/power/cpufreq_min_limit
+    chmod 0664 /sys/power/cpufreq_max_limit
