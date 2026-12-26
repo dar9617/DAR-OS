@@ -26,6 +26,13 @@ CAMERA_SMALI+="/com/sec/android/app/camera/shootingmode/slowmotion"
 EVAL "mkdir -p \"$CAMERA_SMALI\"" || exit 1
 EVAL "cp \"$MODPATH/DarSuperSlowPresenter.smali\" \"$CAMERA_SMALI\"" || exit 1
 
+# The same for the blur behind the panel
+UI_SMALI="$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk/smali_classes5"
+[ ! -d "$UI_SMALI" ] || ABORT "SystemUI.apk already has a fifth class file"
+UI_SMALI+="/com/android/systemui/blur/ui/viewbinder"
+EVAL "mkdir -p \"$UI_SMALI\"" || exit 1
+EVAL "cp \"$MODPATH/DarBlur.smali\" \"$UI_SMALI\"" || exit 1
+
 # Previews of the recent apps are black: the Mali r16 driver draws hardware bitmaps black with a DECAL shader.
 # One UI Home already has a switch for chips like that, it only does not know this one.
 SMALI_PATCH "system" "system/priv-app/TouchWizHome_2017/TouchWizHome_2017.apk" \

@@ -14,6 +14,7 @@ PHOTO = "Lcom/sec/android/app/camera/shootingmode/photo/"
 CORE2 = "smali*/com/samsung/android/camera/core2/"
 CORE2_CLASS = "Lcom/samsung/android/camera/core2/"
 APP = "smali*/com/sec/android/app/camera/"
+UI = "smali*/com/android/systemui/"
 
 
 def body(signature, code, count=1):
@@ -148,11 +149,27 @@ PATCHES = {"SamsungCamera.apk": [
      r"    :s8_try\n\1    :s8_try_end\n    .catch Ljava/lang/RuntimeException; {:s8_try .. :s8_try_end} :s8_catch\n\n    :s8_next\2\n    :s8_catch\n"
      r'    move-exception v0\n\n    const-string v2, "CommandQueue"\n\n    invoke-static {v2, v0}, '
      r"Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/Throwable;)I\n\n    goto/32 :s8_next\n"),
+    # Whenever a part of the panel moved, appeared or went away, Samsung wrote down which code had asked for it. Nobody reads that,
+    # and looking it up delayed the first picture of the panel.
+    *[(UI + path + ".smali", 1, r"    invoke-static \{.*\}, Landroid/os/Debug;->getCallers\(.*\n\n    move-result-object (\w+)\n", r'    const-string \1, ""\n')
+      for path in ("log/QuickPanelLogger", "statusbar/policy/QSClockIndicatorView", "statusbar/phone/fragment/CollapsedStatusBarFragment")],
+    (UI + "qs/animator/QSAnimView.smali", 2,
+     r"(\n\.method public set(?:Alpha\(F\)|Visibility\(I\))V\n    \.locals 3\n\n)(?:(?!\n\.end method)[\s\S])*?->addState\(FILjava/lang/String;\)V\n\n", r"\1"),
+    # The blurred picture behind the panel comes from a thread of its own, see DarBlur.java. The panel no longer waits for it.
+    (UI + "blur/ui/viewbinder/SecCapturedBlurContainerBinder$1$1$3.smali", 1,
+     r"(    check-cast p1, (Lcom/android/systemui/blur/di/SecPanelBlurBinding\$BlurType;)\n\n)"
+     r"(    iget-object v0, p0, .*->this\$0:(.*)\n\n)(?=    iget-object v0, v0, .*->view:)",
+     r"\1\3    invoke-static {v0, p1}, Lcom/android/systemui/blur/ui/viewbinder/DarBlur;->request(\4\2)Z\n\n    move-result v0\n\n"
+     r"    if-eqz v0, :s8_blur\n\n    sget-object p0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;\n\n    return-object p0\n\n    :s8_blur\n\3"),
 ], "services.jar": [
     # The same for the wallpaper of the monitor, there all of Android restarted.
     ("smali*/com/android/server/wallpaper/WallpaperManagerService$LocalService.smali", 1,
      r"(\n\.method public final onDisplayAddSystemDecorations\(I\)V\n(?:(?!\n\.end method)[\s\S])*?->getDisplay\(I\)Landroid/view/Display;\n\n    move-result-object v0\n)",
      r"\1\n    if-nez v0, :s8_display\n\n    monitor-exit v1\n\n    return-void\n\n    :s8_display\n"),
+    # The screen stays black until the light sensor has given its first value. Android took that one from the colour sensor, which
+    # needs 279 ms on this phone, and changed to the plain sensor (154 ms) afterwards. The plain one from the start: the screen
+    # is visible 163 ms after the power button instead of 300 ms.
+    ("smali*/com/android/server/display/AutomaticBrightnessController.smali", 1, r"(    const v\d+, )0x10033\n", r"\g<1>0x5\n"),
 ], "SecureFolder.apk": [
     # The lock type page asks a service for "DeX on PC", which One UI 8 no longer has. Without the service it crashes.
     ("smali*/com/samsung/knox/settings/securefolder/preference/data/preference/LockTypePreferenceData.smali", 1,
