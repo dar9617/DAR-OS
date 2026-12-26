@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="teks">#FF000000</color>
+    <bool name="terang">true</bool>
+    <style name="Tema" parent="@android:style/Theme.DeviceDefault.Settings">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/terang</item>
+    </style>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iris">Pengenalan iris</string>
+    <string name="ringkas">Buka kunci HP dengan mata</string>
+    <string name="nyala">Buka kunci dengan iris</string>
+    <string name="nyala_isi">Memindai begitu layar terkunci menyala</string>
+    <string name="daftar">Daftarkan iris</string>
+    <string name="daftar_lagi">Daftarkan ulang</string>
+    <string name="daftar_isi">Mengganti iris yang tersimpan sekarang</string>
+    <string name="hapus">Hapus iris</string>
+    <string name="hapus_tanya">Hapus iris yang tersimpan?</string>
+    <string name="kunci_dulu">Atur kunci layar dulu</string>
+    <string name="kunci_isi">Pengenalan iris membutuhkan PIN, pola, atau sandi sebagai cadangan</string>
+    <string name="gagal">Pengenalan iris berhenti setelah gagal 3 kali</string>
+    <string name="gagal_isi">Ketuk untuk mencoba lagi</string>
+    <string name="mati">Layanan iris tidak menjawab</string>
+    <string name="tips">Tips</string>
+    <string name="tips_isi">• Pegang HP tegak setinggi mata, 25–35 cm dari wajah, dan lihat ke bagian atas layar.\n• Lepas kacamata dan lensa kontak saat mendaftar.\n• Paling baik di dalam ruangan, bukan di bawah matahari langsung. Di tempat gelap juga bisa.\n• Tidak dikenali? Geser layar ke atas untuk memindai lagi.\n• Setelah HP dinyalakan ulang, PIN dibutuhkan satu kali.\n\nUntuk melindungi mata, jaga jarak layar minimal 20 cm. Jangan dipakai pada bayi.</string>
+    <string name="siap">Lepas kacamata dan lensa kontak. Pegang HP tegak setinggi mata, 25–35 cm dari wajah, lalu tempatkan kedua mata di dalam lingkaran.</string>
+    <string name="mulai">Mulai</string>
+    <string name="lagi">Coba lagi</string>
+    <string name="selesai">Selesai</string>
+    <string name="tunggu">Menyiapkan…</string>
+    <string name="bagus">Bagus, tahan dan buka mata lebar-lebar</string>
+    <string name="tak_ada">Tempatkan kedua mata di dalam lingkaran</string>
+    <string name="kiri">Geser ke kiri</string>
+    <string name="kanan">Geser ke kanan</string>
+    <string name="naik">Geser ke atas</string>
+    <string name="turun">Geser ke bawah</string>
+    <string name="jauh">Terlalu jauh, dekatkan HP</string>
+    <string name="dekat">Terlalu dekat, jauhkan HP</string>
+    <string name="buka">Buka mata lebar-lebar</string>
+    <string name="tegak">Pegang HP lebih tinggi dan tegak</string>
+    <string name="belum">Belum selesai. Coba lagi di dalam ruangan, jauh dari cahaya terang.</string>
+    <string name="berhasil">Iris terdaftar. Kunci HP, nyalakan layar, lalu lihat ke bagian atas layar.</string>
+    <string name="sibuk">Kamera sedang dipakai aplikasi lain. Tutup dulu, lalu coba lagi.</string>
+    <string name="wajah">Untuk membuka kunci dengan iris, matikan buka kunci dengan wajah. HP hanya bisa memakai salah satu.</string>
+    <string name="kesalahan">Pendaftaran gagal (%d)</string>
+</resources>

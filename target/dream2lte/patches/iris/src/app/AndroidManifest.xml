@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.daros.iris"
+    android:sharedUserId="android.uid.system" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="34"/>
+    <uses-permission android:name="android.permission.PROVIDE_TRUST_AGENT"/>
+    <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW"/>
+    <application android:label="@string/iris" android:icon="@drawable/ikon" android:allowBackup="false"
+        android:theme="@style/Tema">
+        <activity android:name=".Utama" android:exported="true" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS"/>
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.advanced_security"/>
+            <meta-data android:name="com.android.settings.summary" android:resource="@string/ringkas"/>
+        </activity>
+        <activity android:name=".Daftar" android:exported="false" android:label="@string/daftar"
+            android:screenOrientation="portrait" android:configChanges="keyboardHidden|screenSize|uiMode"/>
+        <service android:name=".Agen" android:exported="true" android:permission="android.permission.BIND_TRUST_AGENT">
+            <intent-filter><action android:name="android.service.trust.TrustAgentService"/></intent-filter>
+            <meta-data android:name="android.service.trust.trustagent" android:resource="@xml/agen"/>
+        </service>
+    </application>
+</manifest>

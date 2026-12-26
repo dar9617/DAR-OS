@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <SwitchPreference android:key="nyala" android:title="@string/nyala" android:persistent="false"/>
+    <Preference android:key="daftar" android:title="@string/daftar"/>
+    <Preference android:key="hapus" android:title="@string/hapus"/>
+    <PreferenceCategory android:title="@string/tips">
+        <Preference android:selectable="false" android:summary="@string/tips_isi"/>
+    </PreferenceCategory>
+</PreferenceScreen>

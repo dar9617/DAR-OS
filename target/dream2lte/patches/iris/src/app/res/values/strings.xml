@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iris">Iris recognition</string>
+    <string name="ringkas">Unlock your phone with your eyes</string>
+    <string name="nyala">Unlock with irises</string>
+    <string name="nyala_isi">Starts scanning as soon as the locked screen turns on</string>
+    <string name="daftar">Register irises</string>
+    <string name="daftar_lagi">Register again</string>
+    <string name="daftar_isi">Replaces the irises stored now</string>
+    <string name="hapus">Remove irises</string>
+    <string name="hapus_tanya">Remove the stored irises?</string>
+    <string name="kunci_dulu">Set a screen lock first</string>
+    <string name="kunci_isi">Iris recognition needs a PIN, pattern or password as a backup</string>
+    <string name="gagal">Iris recognition stopped after failing 3 times</string>
+    <string name="gagal_isi">Tap to try again</string>
+    <string name="mati">The iris service does not respond</string>
+    <string name="tips">Tips</string>
+    <string name="tips_isi">• Hold the phone upright at eye level, 25–35 cm from your face, and look at the top of the screen.\n• Take off glasses and contact lenses when registering.\n• Works best indoors, not in direct sunlight. It also works in the dark.\n• Not recognised? Swipe up to scan again.\n• After a restart, the PIN is needed once.\n\nTo protect your eyes, keep the screen at least 20 cm away. Do not use it with infants.</string>
+    <string name="siap">Take off glasses and contact lenses. Hold the phone upright at eye level, 25–35 cm from your face, and put both eyes in the circles.</string>
+    <string name="mulai">Start</string>
+    <string name="lagi">Try again</string>
+    <string name="selesai">Done</string>
+    <string name="tunggu">Preparing…</string>
+    <string name="bagus">Good, hold still and open your eyes wide</string>
+    <string name="tak_ada">Put both eyes in the circles</string>
+    <string name="kiri">Move left</string>
+    <string name="kanan">Move right</string>
+    <string name="naik">Move up</string>
+    <string name="turun">Move down</string>
+    <string name="jauh">Too far, bring the phone closer</string>
+    <string name="dekat">Too close, move the phone away</string>
+    <string name="buka">Open your eyes wide</string>
+    <string name="tegak">Hold the phone higher and upright</string>
+    <string name="belum">Not finished yet. Try again, indoors and away from bright light.</string>
+    <string name="berhasil">Irises registered. Lock the phone, turn the screen on and look at the top of the screen.</string>
+    <string name="sibuk">Another app is using the camera. Close it, then try again.</string>
+    <string name="wajah">To unlock with your irises, turn off face unlock. The phone can only use one of them at a time.</string>
+    <string name="kesalahan">Registration failed (%d)</string>
+</resources>

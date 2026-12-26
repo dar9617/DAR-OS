@@ -1,0 +1,16 @@
+# Iris service of DAR OS. It never starts while the phone boots, only the DAR OS iris app
+# starts it once the phone is ready (debug.daros.iris=1).
+service daros_iris /vendor/bin/hw/daros_iris
+    user system
+    group system camera
+    socket daros_iris seqpacket 0660 system system
+    disabled
+    oneshot
+
+on property:debug.daros.iris=1
+    mkdir /data/vendor/daros_iris 0700 system system
+    chown system system /dev/cluster0_freq_min
+    start daros_iris
+
+on property:debug.daros.iris=0
+    stop daros_iris
