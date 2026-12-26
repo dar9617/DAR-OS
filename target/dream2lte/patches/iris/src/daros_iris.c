@@ -73,7 +73,7 @@ int mcGetSessionErrorCode(mc_session *, int32_t *);
 
 static const uint8_t U_DRV[16] = {255, 255, 255, 255, 0xd0, [15] = 0x1a};
 static const uint8_t U_TA[16] = {255, 255, 255, 255, [15] = 0x47};
-enum { BUF = 0xaf000, TMPL_MAX = 0x80000 };
+enum { BUF = 0xaf000, TMPL_MAX = 0x80000 - 5 };
 static mc_session s_drv, s_ta;
 static uint8_t *t_drv, *t_ta, *in, *out;
 static mc_map m_in, m_out;
@@ -240,7 +240,9 @@ static void usai(char s) {  // from any thread; the main thread closes the camer
 static long t_muat;
 static int muat(void) {  // load the stored irises into the trustlet = a fresh attempt
   t_muat = ms();
-  memcpy(in + 8, tmpl, tmpl_len); wr(in + 4, tmpl_len); memset(in + 0x80008, 0, 0x138);
+  // The trustlet wants a list of templates, but gives a bare one: in front go the number 1 and the length (big-endian).
+  in[8] = 1; wr(in + 9, __builtin_bswap32(tmpl_len));
+  memcpy(in + 13, tmpl, tmpl_len); wr(in + 4, tmpl_len + 5); memset(in + 0x80008, 0, 0x138);
   wr(in + 0x8013c, strlen(strcpy((char *)in + 0x800d8, DIR)));
   int r = perintah(C_AUTH);
   return r ? r : (int)rd(out + 4);

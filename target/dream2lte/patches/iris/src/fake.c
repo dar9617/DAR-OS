@@ -40,7 +40,7 @@ int mcNotify(mc_session *s) {
   if (c == C_ENROLL) {
     n = 0; say("tiruan: tiket versi %d, jenis %d", in[4], rd(in + 4 + 25) >> 24);
     if (memcmp(in + 5, in + 4 + 69, 8)) wr(out + 4, -25);
-  } else if (c == C_AUTH) { n = 0; if (rd(in + 4) != 1000 || in[8] != 'D') wr(out + 4, -7); }
+  } else if (c == C_AUTH) { n = 0; if (rd(in + 4) != 1005 || memcmp(in + 8, "\1\0\0\3\xe8" "D", 6)) wr(out + 4, -7); }
   else if (c == C_PREVIEW) eye(out + 8, n);
   else if (c == C_ENROLL_FRAME) {
     static const uint8_t U[] = {3, 3, 3, 12, 12, 13, 13, 4, 6, 7, 5, 15, 18};
