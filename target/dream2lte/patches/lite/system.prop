@@ -8,3 +8,11 @@ ro.slmk.cached_max=32
 # One UI writes about 500 debug lines every time the notification panel opens. Without them the panel appears 10% sooner and
 # apps open 4% sooner. "setprop persist.log.tag V" brings them back.
 persist.log.tag=W
+
+# The camera writes over 2000 lines a second while recording slow motion. Without these five it loses 8% of the pictures, not 11%.
+# Samsung's 1.7 GHz limit on the big cores while the camera is on stays: lifting it gave 0.7% and 3-5 degrees more heat.
+persist.log.tag.CameraMetadataJV=S
+persist.log.tag.FrameNumberTracker=S
+persist.log.tag.VendorTagDescriptor=S
+persist.log.tag.ExynosCamera3=S
+persist.log.tag.Camera3-OutputStream=S
